@@ -8,15 +8,15 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 namespace FluentLegionToolbar;
 
 public sealed partial class MainWindow : Window
 {
-
     readonly LegionDevice device = new();
-    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(15) };
+    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(30) };
     readonly TrayIcon tray;
     readonly AppSettings settings;
     readonly string[] args = Environment.GetCommandLineArgs();
@@ -25,7 +25,7 @@ public sealed partial class MainWindow : Window
     Grid canvas = null!;
     readonly Grid titleBar = new() { MinHeight = 36 };
     readonly ContentControl body = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
-    readonly Dictionary<string, ToggleButton> tileButtons = new();
+    readonly Dictionary<string, ButtonBase> tileButtons = new();
     DeviceState? current;
     DeviceDashboardWindow? dashboard;
     TrayMenuWindow? contextMenu;
@@ -42,13 +42,14 @@ public sealed partial class MainWindow : Window
     string? manualUpdateUrl, manualUpdateVersion;
     UpdateAsset? manualUpdateAsset;
     UpdateToast? updateToast;
-    readonly CancellationTokenSource updateLifetime=new();
+    readonly CancellationTokenSource updateLifetime = new();
+    EventWaitHandle? showSignal, exitSignal;
+    int pendingEventRefresh;
     bool flyoutVisible, showingFlyout, reorderMode, reordering;
-    StackPanel? reorderRows;
-    int reorderPresses,reorderMoves,reorderReleases;
-    string reorderTrace="";
+    ListView? reorderList;
+    int reorderPresses, reorderMoves, reorderReleases;
+    string reorderTrace = "";
     int animationGeneration;
-    Microsoft.UI.Xaml.Media.Animation.Storyboard? flyoutMotion;
     string view = "main";
     DateTime lastHidden = DateTime.MinValue;
     TextBlock? percentText, chargeText, statusText, percentTextDark;
@@ -57,6 +58,19 @@ public sealed partial class MainWindow : Window
     FontIcon? plugIcon;
     Border? batteryFill; Grid? batteryFillHost;
     Windows.UI.Color batteryColor = Windows.UI.Color.FromArgb(255, 156, 218, 155);
+
+    // Cached theme brushes (avoid allocating new SolidColorBrush on every property access)
+    static readonly SolidColorBrush TransparentBrush = new(Colors.Transparent);
+    static readonly SolidColorBrush WhiteBrush = new(Colors.White);
+    static readonly SolidColorBrush DarkGreenInkBrush = new(Windows.UI.Color.FromArgb(255, 20, 55, 27));
+    static readonly SolidColorBrush DarkPrimaryBrush = new(Windows.UI.Color.FromArgb(255, 255, 255, 255));
+    static readonly SolidColorBrush LightPrimaryBrush = new(Windows.UI.Color.FromArgb(0xE4, 0, 0, 0));
+    static readonly SolidColorBrush DarkSecondaryBrush = new(Windows.UI.Color.FromArgb(0xC5, 255, 255, 255));
+    static readonly SolidColorBrush LightSecondaryBrush = new(Windows.UI.Color.FromArgb(0x9E, 0, 0, 0));
+    static readonly SolidColorBrush DarkCardBgBrush = new(Windows.UI.Color.FromArgb(0x0D, 255, 255, 255));
+    static readonly SolidColorBrush LightCardBgBrush = new(Windows.UI.Color.FromArgb(0xB3, 255, 255, 255));
+    static readonly SolidColorBrush DarkCardStrokeBrush = new(Windows.UI.Color.FromArgb(0x29, 255, 255, 255));
+    static readonly SolidColorBrush LightCardStrokeBrush = new(Windows.UI.Color.FromArgb(0x0F, 0, 0, 0));
 
     public MainWindow(bool startHidden)
     {
@@ -70,44 +84,50 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         SetCloaked(true); // Compose while invisible; SW_SHOW exposes an unpainted XAML surface.
-        uint disableTransitions=1;DwmSetWindowAttribute(hwnd,3,ref disableTransitions,4);
+        uint disableTransitions = 1; DwmSetWindowAttribute(hwnd, 3, ref disableTransitions, 4);
         try { AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "app.ico")); } catch { }
         if (AppWindow.Presenter is OverlappedPresenter presenter) { presenter.SetBorderAndTitleBar(false, false); presenter.IsResizable = false; presenter.IsMaximizable = false; presenter.IsMinimizable = false; presenter.IsAlwaysOnTop = true; }
         // Presenter flag setters may restore WS_BORDER after SetBorderAndTitleBar.
-        var windowStyle=GetWindowLongPtr(hwnd,-16).ToInt64() & ~0x00C40000L;
-        SetWindowLongPtr(hwnd,-16,new IntPtr(windowStyle));
-        SetWindowPos(hwnd,IntPtr.Zero,0,0,0,0,0x0037);
-        uint noBorder=0xFFFFFFFE;DwmSetWindowAttribute(hwnd,34,ref noBorder,4);
+        var windowStyle = GetWindowLongPtr(hwnd, -16).ToInt64() & ~0x00C40000L;
+        SetWindowLongPtr(hwnd, -16, new IntPtr(windowStyle));
+        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
+        uint noBorder = 0xFFFFFFFE; DwmSetWindowAttribute(hwnd, 34, ref noBorder, 4);
         HideFromTaskbar();
         double scale = GetDpiForWindow(hwnd) / 96d;
         AppWindow.ResizeClient(new SizeInt32((int)(520 * scale), (int)(520 * scale)));
 
+        ElementCompositionPreview.SetIsTranslationEnabled(Root, true);
+        ElementCompositionPreview.SetIsTranslationEnabled(body, true);
+
         Root.Padding = new Thickness(24, 15, 24, 24);
-        Root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        canvas = new Grid { Height = 492 };
+        canvas = new Grid { Height = 492, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top };
         canvas.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         canvas.RowDefinitions.Add(new RowDefinition());
         canvas.Children.Add(titleBar); Grid.SetRow(body, 1); canvas.Children.Add(body);
-        Root.RowDefinitions.Clear(); Root.Padding = new Thickness(24, 15, 24, 24);
-        canvas.HorizontalAlignment = HorizontalAlignment.Stretch; canvas.VerticalAlignment = VerticalAlignment.Top; Root.Children.Add(canvas);
-        // Flyout uses a compact custom caption row; the gear and X share one baseline.
-        if (preview)
-        {
-
-            AppWindow.ResizeClient(new SizeInt32((int)(520 * scale), (int)(520 * scale)));
-            Root.Background = new SolidColorBrush(Colors.Transparent);
-        }
+        Root.Children.Add(canvas);
         // Paint the entire borderless client, including pixels allocated by resizing.
-        Root.Background=new SolidColorBrush(Colors.Transparent);
+        Root.Background = TransparentBrush;
         ApplyTheme();
 
-        tray = new TrayIcon(hwnd, TrayIconPath(), TrayItems(), () => ShowFlyout(null, true), OnTrayMenu);
-        tray.IsDark=()=>Dark;
-        tray.OnSystemThemeChanged=()=>tray.SetIcon(TrayIconPath());
+        tray = new TrayIcon(hwnd, TrayIconPath(), TrayItems(), () => ShowFlyout(null, true), OnTrayMenu, OpenTrayContext);
+        tray.IsDark = () => Dark;
+        tray.OnSystemThemeChanged = () => DispatcherQueue.TryEnqueue(() => tray.SetIcon(TrayIconPath()));
+        tray.OnPowerStatusChanged = RequestEventRefresh;
         tray.NativeTip = true; tray.SetTip("Fluent Vantage Toolbar");
+
         AppWindow.Closing += (_, e) => { if (!exiting && !preview) { e.Cancel = true; HideFlyout(); } };
-        Closed += (_, _) => { updateLifetime.Cancel();try{updateToast?.Close();}catch{}contextMenu?.Close();timer.Stop(); tray.Dispose(); };
+        Closed += (_, _) =>
+        {
+            updateLifetime.Cancel();
+            try { updateToast?.Close(); } catch { }
+            contextMenu?.Close();
+            timer.Stop();
+            tray.Dispose();
+            device.Dispose();
+            try { showSignal?.Dispose(); } catch { }
+            try { exitSignal?.Dispose(); } catch { }
+            UnregisterAppNotifications();
+        };
         Activated += (_, e) => { if (e.WindowActivationState == WindowActivationState.Deactivated && !preview && !dialogOpen && !pageNavigating && !showingFlyout && !reordering) HideFlyout(); };
         Root.ActualThemeChanged += (_, _) => { if (!preview) Render(); };
         timer.Tick += async (_, _) => { if (flyoutVisible && view == "main") await Refresh(); };
@@ -117,13 +137,45 @@ public sealed partial class MainWindow : Window
         Render();
         if (!preview)
         {
+            device.StateChanged += RequestEventRefresh;
+            device.StartMonitoring();
             timer.Start();
+            _ = EnsureTrayReadyAsync(updateLifetime.Token);
             _ = AutomaticUpdatesAsync(updateLifetime.Token);
             _ = Refresh();
             ListenForShowRequests();
             ListenForExitRequests();
             AppWindow.Show(false);
         }
+    }
+
+    async Task EnsureTrayReadyAsync(CancellationToken token)
+    {
+        try
+        {
+            for (int i = 0; i < 10 && !tray.IsAdded && !token.IsCancellationRequested; i++)
+            {
+                await Task.Delay(1000, token);
+                DispatcherQueue.TryEnqueue(() => { if (!exiting) tray.EnsureAdded(); });
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    void RequestEventRefresh()
+    {
+        if (preview || exiting) return;
+        if (Interlocked.Exchange(ref pendingEventRefresh, 1) == 1) return;
+        DispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                await Task.Delay(120);
+                Interlocked.Exchange(ref pendingEventRefresh, 0);
+                if (!exiting && flyoutVisible && view == "main") await Refresh();
+            }
+            catch { Interlocked.Exchange(ref pendingEventRefresh, 0); }
+        });
     }
 
     // ---- window behaviour ----
@@ -141,31 +193,16 @@ public sealed partial class MainWindow : Window
 
     void SetCloaked(bool cloak)
     {
-        uint value=cloak?1u:0u;
-        Marshal.ThrowExceptionForHR(DwmSetWindowAttribute(hwnd,13,ref value,4));
-        if(DwmGetWindowAttribute(hwnd,14,out uint actual,4)>=0 && ((actual&1)!=0)!=cloak)
+        uint value = cloak ? 1u : 0u;
+        Marshal.ThrowExceptionForHR(DwmSetWindowAttribute(hwnd, 13, ref value, 4));
+        if (DwmGetWindowAttribute(hwnd, 14, out uint actual, 4) >= 0 && ((actual & 1) != 0) != cloak)
             throw new InvalidOperationException("DWM cloak state differs from requested state");
     }
 
-    void PositionTitleBar()
-    {
-        titleBar.Margin = new Thickness(0); return;
-#pragma warning disable CS0162
-        try
-        {
-            double scale = Math.Max(1, GetDpiForWindow(hwnd) / 96d);
-            double right = AppWindow.TitleBar.RightInset / scale, left = AppWindow.TitleBar.LeftInset / scale;
-            // Keep the title row clear of the native close button; Root already adds 24 of padding.
-            titleBar.Margin = L.Ar ? new Thickness(Math.Max(0, left - 24), 0, 0, 0) : new Thickness(0, 0, Math.Max(0, right - 24), 0);
-        }
-        catch { }
-    }
-
-#pragma warning restore CS0162
     void ApplyTheme()
     {
         ApplyAccent();
-        Root.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        Root.Background = TransparentBrush;
         Root.RequestedTheme = settings.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
         Root.FlowDirection = L.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
@@ -177,14 +214,16 @@ public sealed partial class MainWindow : Window
         if (!uint.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint rgb)) return null;
         return Windows.UI.Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }
+
     void ApplyAccent()
     {
-        var resources=Application.Current.Resources;
-        string[] names={"SystemAccentColor","SystemAccentColorLight1","SystemAccentColorLight2","SystemAccentColorLight3","SystemAccentColorDark1","SystemAccentColorDark2","SystemAccentColorDark3"};
-        var color=ParseAccent(settings.AccentColor);
-        foreach(string name in names){if(color.HasValue)resources[name]=color.Value;else resources.Remove(name);}
-        string[] brushes={"SystemControlHighlightAccentBrush","AccentFillColorDefaultBrush","AccentFillColorSecondaryBrush","AccentFillColorTertiaryBrush","HyperlinkForeground","ToggleSwitchFillOn"};
-        foreach(string name in brushes){if(color.HasValue)resources[name]=new SolidColorBrush(color.Value);else resources.Remove(name);}
+        var resources = Application.Current.Resources;
+        string[] names = { "SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3", "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3" };
+        var color = ParseAccent(settings.AccentColor);
+        foreach (string name in names) { if (color.HasValue) resources[name] = color.Value; else resources.Remove(name); }
+        string[] brushes = { "SystemControlHighlightAccentBrush", "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "HyperlinkForeground", "ToggleSwitchFillOn" };
+        var brush = color.HasValue ? new SolidColorBrush(color.Value) : null;
+        foreach (string name in brushes) { if (brush != null) resources[name] = brush; else resources.Remove(name); }
     }
 
     // Only web links and the app's own diagnostic log are handed to the shell; anything else is ignored.
@@ -195,19 +234,21 @@ public sealed partial class MainWindow : Window
             bool web = Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
             bool log = string.Equals(url, DiagnosticLog.Path, StringComparison.OrdinalIgnoreCase) && File.Exists(url);
             if (web || log) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        } catch { }
+        }
+        catch { }
     }
 
-    // ---- colours ----
+    // ---- colours (cached brushes) ----
     bool Dark => Root.ActualTheme == ElementTheme.Dark;
     static SolidColorBrush Rgb(byte r, byte g, byte b, byte a = 255) => new(Windows.UI.Color.FromArgb(a, r, g, b));
-    Brush SecondaryText => Dark ? Rgb(255, 255, 255, 0xC5) : Rgb(0, 0, 0, 0x9E);
-    Brush CardBackground => Dark ? Rgb(255, 255, 255, 0x0D) : Rgb(255, 255, 255, 0xB3);
-    Brush CardStroke => Dark ? Rgb(255, 255, 255, 0x29) : Rgb(0, 0, 0, 0x0F);
-    Brush Primary => Dark ? Rgb(255, 255, 255) : Rgb(0, 0, 0, 0xE4);
+    Brush SecondaryText => Dark ? DarkSecondaryBrush : LightSecondaryBrush;
+    Brush CardBackground => Dark ? DarkCardBgBrush : LightCardBgBrush;
+    Brush CardStroke => Dark ? DarkCardStrokeBrush : LightCardStrokeBrush;
+    Brush Primary => Dark ? DarkPrimaryBrush : LightPrimaryBrush;
 
     // ---- view building ----
-    static FontIcon Glyph(string glyph, double size) => new() { Glyph = glyph, FontSize = size, FontFamily = new FontFamily("Segoe Fluent Icons") };
+    static readonly FontFamily FluentIconsFont = new("Segoe Fluent Icons");
+    static FontIcon Glyph(string glyph, double size) => new() { Glyph = glyph, FontSize = size, FontFamily = FluentIconsFont };
 
     TextBlock Text(string text, double size = 14, bool bold = false, Brush? brush = null) =>
         new() { Text = text, FontSize = size, FontWeight = bold ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal, Foreground = brush ?? Primary, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
@@ -218,21 +259,22 @@ public sealed partial class MainWindow : Window
     Button IconButton(string glyph, string tip, Action click)
     {
         var icon = Glyph(glyph, 18); icon.MirroredWhenRightToLeft = glyph == "\uE72B";
-        var button = new Button { Content = icon, Width = 36, Height = 36, Padding = new Thickness(0), Background = new SolidColorBrush(Colors.Transparent), BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center };
+        var button = new Button { Content = icon, Width = 36, Height = 36, Padding = new Thickness(0), Background = TransparentBrush, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center };
         ToolTipService.SetToolTip(button, tip);
         button.Click += (_, _) => click();
         return button;
     }
 
     bool pageNavigating;
-    bool MotionEnabled => preview ? args.Contains("--interactive") : new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+    static readonly Windows.UI.ViewManagement.UISettings UiSettings = new();
+    bool MotionEnabled => preview ? args.Contains("--interactive") : UiSettings.AnimationsEnabled;
 
     void Render()
     {
-        canvas.Margin=new Thickness(0);
+        canvas.Margin = new Thickness(0);
         L.Set(settings.Language);
         ApplyTheme();
-        restoreAfterGeometry=false;
+        restoreAfterGeometry = false;
         if (tray != null) tray.SetItems(TrayItems());
         titleBar.Children.Clear(); titleBar.ColumnDefinitions.Clear();
         titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -255,19 +297,20 @@ public sealed partial class MainWindow : Window
         }
         var close = IconButton("\uE8BB", L.Ar ? "إغلاق النافذة" : "Close window", HideFlyout);
         Grid.SetColumn(close, 3); titleBar.Children.Add(close);
-        PositionTitleBar();
-        tileButtons.Clear();updateButtons.Clear();updateResults.Clear();updateLinks.Clear();
-        body.Content = view switch { "settings" => BuildSettings(), "about" => BuildAbout(), "battery" => BuildBattery(), "warranty" => BuildWarranty(), "device" => dashboard ??= new DeviceDashboardWindow(settings.Theme,current,preview), _ => BuildMain() };
+        titleBar.Margin = new Thickness(0);
+
+        tileButtons.Clear(); updateButtons.Clear(); installButtons.Clear(); updateResults.Clear(); updateLinks.Clear();
+        body.Content = view switch { "settings" => BuildSettings(), "about" => BuildAbout(), "battery" => BuildBattery(), "warranty" => BuildWarranty(), "device" => dashboard ??= new DeviceDashboardWindow(settings.Theme, current, preview), _ => BuildMain() };
         if (view == "main") Apply();
         ResizeForContent();
     }
 
     bool restoreAfterGeometry;
-    Task geometryReady=Task.CompletedTask;
-    readonly SemaphoreSlim geometryLock=new(1,1);
+    Task geometryReady = Task.CompletedTask;
+    readonly SemaphoreSlim geometryLock = new(1, 1);
     int geometryGeneration;
     int nativeResizeCount;
-    double frameWidthPixels=double.NaN,frameHeightPixels=double.NaN;
+    double frameWidthPixels = double.NaN, frameHeightPixels = double.NaN;
 
     UIElement HeaderRow(string header, string? linkText, Action? click)
     {
@@ -291,25 +334,33 @@ public sealed partial class MainWindow : Window
         plugIcon!.Visibility = value.Plugged ? Visibility.Visible : Visibility.Collapsed;
         chargeText!.Text = value.Charging ? L.T("charging") : value.Plugged ? L.T("plugged") : L.T("onbattery");
         UpdateBatteryFill();
+        var checkedInk = ParseAccent(settings.AccentColor).HasValue && string.Equals(settings.AccentColor, "#9CDA9B", StringComparison.OrdinalIgnoreCase) ? DarkGreenInkBrush : WhiteBrush;
+
         void Set(string id, bool? state, bool supported, string? tip)
         {
             if (!tileButtons.TryGetValue(id, out var button)) return;
             button.IsEnabled = supported && !preview;
-            button.IsChecked = state ?? false;
-            if (button.Content is FontIcon glyph) glyph.Foreground = state == true ? ((ParseAccent(settings.AccentColor).HasValue && !string.Equals(settings.AccentColor,"#9CDA9B",StringComparison.OrdinalIgnoreCase)) ? Rgb(255,255,255) : Rgb(20,55,27)) : Primary;
-            if (id == "fn" && button.Content is Grid lockGrid) foreach (var child in lockGrid.Children) {
-                Brush ink = state == true ? ((ParseAccent(settings.AccentColor).HasValue && !string.Equals(settings.AccentColor,"#9CDA9B",StringComparison.OrdinalIgnoreCase)) ? Rgb(255,255,255) : Rgb(20,55,27)) : Primary;
-                if (child is Microsoft.UI.Xaml.Shapes.Path path) path.Stroke = ink;
-                if (child is Border outline) outline.BorderBrush = ink;
-                if (child is TextBlock fnLabel) fnLabel.Foreground = ink;
+            if (button is ToggleButton toggle) toggle.IsChecked = state ?? false;
+            if (button.Content is FontIcon glyph) glyph.Foreground = state == true ? checkedInk : Primary;
+            if (id == "fn" && button.Content is Grid lockGrid)
+            {
+                Brush ink = state == true ? checkedInk : Primary;
+                foreach (var child in lockGrid.Children)
+                {
+                    if (child is Microsoft.UI.Xaml.Shapes.Path path) path.Stroke = ink;
+                    if (child is Border outline) outline.BorderBrush = ink;
+                    if (child is TextBlock fnLabel) fnLabel.Foreground = ink;
+                }
             }
             if (tip != null) ToolTipService.SetToolTip(button, tip);
         }
-        Set("thermal",false,value.Thermal.HasValue,L.Ar ? "اضغط للتبديل بين المتوازن والأداء والهادئ" : "Click to cycle Balanced, Performance, Quiet");
-        if(tileButtons.TryGetValue("thermal",out var thermalButton)) {
-            thermalButton.Content=ThermalIcon(value.Thermal);
-            if(thermalButton.Parent is StackPanel thermalPanel && thermalPanel.Children[1] is TextBlock thermalLabel)
-            thermalLabel.Text=value.Thermal switch { ThermalMode.Quiet=>L.Ar ? "هادئ" : "Quiet",ThermalMode.Balanced=>L.Ar ? "متوازن" : "Balanced",ThermalMode.Performance=>L.Ar ? "أداء" : "Performance",_=>L.Ar ? "غير متاح" : "Unavailable" };
+
+        Set("thermal", false, value.Thermal.HasValue, L.Ar ? "اضغط للتبديل بين المتوازن والأداء والهادئ" : "Click to cycle Balanced, Performance, Quiet");
+        if (tileButtons.TryGetValue("thermal", out var thermalButton))
+        {
+            thermalButton.Content = ThermalIcon(value.Thermal);
+            if (thermalButton.Parent is StackPanel thermalPanel && thermalPanel.Children[1] is TextBlock thermalLabel)
+                thermalLabel.Text = ThermalLabel(value.Thermal);
         }
         Set("fn", value.FnLocked, value.FnLocked.HasValue, L.T("tip.fn"));
         if (fnShackle != null) fnShackle.Data = LockShackle(value.FnLocked == true);
@@ -321,41 +372,17 @@ public sealed partial class MainWindow : Window
         Set("conserve", value.Mode == ChargeMode.Conservation, value.Mode.HasValue, L.T("tip.conserve"));
         Set("rapid", value.Mode == ChargeMode.Rapid, value.Mode.HasValue, L.T("tip.rapid"));
         Set("touchpad", value.TouchpadLocked.HasValue ? !value.TouchpadLocked.Value : null, value.TouchpadLocked.HasValue, L.T("tip.touchpad"));
-        var checkedInk=ParseAccent(settings.AccentColor).HasValue && settings.AccentColor.Equals("#9CDA9B",StringComparison.OrdinalIgnoreCase) ? Rgb(20,55,27) : Rgb(255,255,255);
-        if(tileButtons.TryGetValue("mic",out var microphone))microphone.Content=value.Muted==true ? MicOffIcon(checkedInk) : Glyph("\uE720",24);
-        if(tileButtons.TryGetValue("touchpad",out var pad))pad.Content=TouchpadIcon(value.TouchpadLocked==true,value.TouchpadLocked==false ? checkedInk : Primary);
+        if (tileButtons.TryGetValue("mic", out var microphone)) microphone.Content = value.Muted == true ? MicOffIcon(checkedInk) : Glyph("\uE720", 24);
+        if (tileButtons.TryGetValue("touchpad", out var pad)) pad.Content = TouchpadIcon(value.TouchpadLocked == true, value.TouchpadLocked == false ? checkedInk : Primary);
         if (tileButtons.TryGetValue("refresh", out var refreshButton) && refreshButton.Parent is StackPanel panel && panel.Children.Count > 1 && panel.Children[1] is TextBlock label)
             label.Text = exactRates ? $"{panelRates[0]} / {panelRates[^1]} Hz" : value.RefreshHz.HasValue ? $"{value.RefreshHz} Hz" : "-- Hz";
         if (statusText != null) statusText.Text = preview ? L.T("preview") : value.Problems.Length > 0 ? L.T("status.some") : L.T("status.ok");
     }
-
-    // Drag state is shared; the window-level pointer handlers are added once, so rebuilding the rows no longer piles up handlers.
-    bool dragging, reorderHandlersAttached;
-    double dragStartY;
-    TranslateTransform? dragShift;
-    Grid? dragRow;
-    StackPanel? dragRows;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 internal sealed class UpdateToastCaptureScope : IDisposable
 {
-    public UpdateToast Window {get;}
-    public UpdateToastCaptureScope(UpdateToast window){Window=window;}
-    public void Dispose()=>Window.Close();
+    public UpdateToast Window { get; }
+    public UpdateToastCaptureScope(UpdateToast window) { Window = window; }
+    public void Dispose() => Window.Close();
 }

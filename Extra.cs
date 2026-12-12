@@ -21,6 +21,7 @@ static class Extra
     {
         ["fr"] = new()
         {
+            ["tile.thermal"] = "Mode thermique",
             ["title"] = "Mon {device}",
             ["battery.header"] = "MA BATTERIE",
             ["quick.header"] = "PARAMÈTRES RAPIDES",
@@ -32,7 +33,7 @@ static class Extra
             ["tile.conserve"] = "Économie",
             ["tile.rapid"] = "Rapide",
             ["tile.touchpad"] = "Pavé tactile",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "Taux de rafraîchissement",
             ["tile.usb"] = "USB toujours actif",
             ["menu.open"] = "Ouvrir",
             ["menu.settings"] = "Paramètres de la barre",
@@ -74,6 +75,7 @@ static class Extra
         },
         ["de"] = new()
         {
+            ["tile.thermal"] = "Wärmemodus",
             ["title"] = "Mein {device}",
             ["battery.header"] = "MEIN AKKU",
             ["quick.header"] = "SCHNELLEINSTELLUNGEN",
@@ -85,7 +87,7 @@ static class Extra
             ["tile.conserve"] = "Schonen",
             ["tile.rapid"] = "Schnell",
             ["tile.touchpad"] = "Touchpad",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "Bildwiederholrate",
             ["tile.usb"] = "USB immer an",
             ["menu.open"] = "Öffnen",
             ["menu.settings"] = "Leisteneinstellungen",
@@ -127,6 +129,7 @@ static class Extra
         },
         ["it"] = new()
         {
+            ["tile.thermal"] = "Modalità termica",
             ["title"] = "Il mio {device}",
             ["battery.header"] = "LA MIA BATTERIA",
             ["quick.header"] = "IMPOSTAZIONI RAPIDE",
@@ -138,7 +141,7 @@ static class Extra
             ["tile.conserve"] = "Conserva",
             ["tile.rapid"] = "Rapido",
             ["tile.touchpad"] = "Touchpad",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "Frequenza di aggiornamento",
             ["tile.usb"] = "USB sempre attiva",
             ["menu.open"] = "Apri",
             ["menu.settings"] = "Impostazioni della barra",
@@ -180,6 +183,7 @@ static class Extra
         },
         ["es"] = new()
         {
+            ["tile.thermal"] = "Modo térmico",
             ["title"] = "Mi {device}",
             ["battery.header"] = "MI BATERÍA",
             ["quick.header"] = "AJUSTES RÁPIDOS",
@@ -191,7 +195,7 @@ static class Extra
             ["tile.conserve"] = "Conservar",
             ["tile.rapid"] = "Rápida",
             ["tile.touchpad"] = "Panel táctil",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "Frecuencia de actualización",
             ["tile.usb"] = "USB siempre activo",
             ["menu.open"] = "Abrir",
             ["menu.settings"] = "Ajustes de la barra",
@@ -233,6 +237,7 @@ static class Extra
         },
         ["pt"] = new()
         {
+            ["tile.thermal"] = "Modo térmico",
             ["title"] = "Meu {device}",
             ["battery.header"] = "MINHA BATERIA",
             ["quick.header"] = "CONFIGURAÇÕES RÁPIDAS",
@@ -244,7 +249,7 @@ static class Extra
             ["tile.conserve"] = "Conservar",
             ["tile.rapid"] = "Rápida",
             ["tile.touchpad"] = "Touchpad",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "Taxa de atualização",
             ["tile.usb"] = "USB sempre ligada",
             ["menu.open"] = "Abrir",
             ["menu.settings"] = "Configurações da barra",
@@ -286,6 +291,7 @@ static class Extra
         },
         ["ru"] = new()
         {
+            ["tile.thermal"] = "Терморежим",
             ["title"] = "Мой {device}",
             ["battery.header"] = "МОЯ БАТАРЕЯ",
             ["quick.header"] = "БЫСТРЫЕ НАСТРОЙКИ",
@@ -339,6 +345,7 @@ static class Extra
         },
         ["zh"] = new()
         {
+            ["tile.thermal"] = "散热模式",
             ["title"] = "我的 {device}",
             ["battery.header"] = "我的电池",
             ["quick.header"] = "快速设置",
@@ -350,7 +357,7 @@ static class Extra
             ["tile.conserve"] = "养护模式",
             ["tile.rapid"] = "快速充电",
             ["tile.touchpad"] = "触摸板",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "刷新率",
             ["tile.usb"] = "USB 常开",
             ["menu.open"] = "打开",
             ["menu.settings"] = "工具栏设置",
@@ -392,6 +399,7 @@ static class Extra
         },
         ["ja"] = new()
         {
+            ["tile.thermal"] = "サーマルモード",
             ["title"] = "マイ {device}",
             ["battery.header"] = "バッテリー",
             ["quick.header"] = "クイック設定",
@@ -403,7 +411,7 @@ static class Extra
             ["tile.conserve"] = "バッテリー保護",
             ["tile.rapid"] = "急速充電",
             ["tile.touchpad"] = "タッチパッド",
-            ["tile.refresh"] = "Refresh rate",
+            ["tile.refresh"] = "リフレッシュレート",
             ["tile.usb"] = "常時 USB 給電",
             ["menu.open"] = "開く",
             ["menu.settings"] = "ツールバーの設定",

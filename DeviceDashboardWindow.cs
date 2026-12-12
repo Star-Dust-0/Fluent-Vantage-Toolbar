@@ -73,7 +73,7 @@ internal sealed class DeviceDashboardWindow : UserControl
         capabilities.Children.Add(Text(T("Only controls successfully read on this device are listed as available. Fn Lock is an initial UI assumption, not a verified hardware state.","يتم عرض أدوات التحكم المقروءة بنجاح فقط كمتاحة. قفل Fn افتراض أولي للواجهة وليس حالة عتاد مؤكدة."),13));
         capabilities.Children.Add(Row(T("Device family","عائلة الجهاز"),(fixture||DeviceInfo.IsSupported)?T("Recognized Legion / LOQ","Legion / LOQ معروف"):T("Not recognized","غير معروف")));
         string Availability(bool available)=>available?T("Available","متاح"):T("Not verified","غير مؤكد");
-        foreach(var p in new (string,bool)[]{("Charging modes",state?.Mode!=null),("Microphone mute",state?.Muted!=null),("Touchpad lock",state?.TouchpadLocked!=null),("Refresh rate",state?.AvailableHz?.Length>=2),("Always-on USB",state?.UsbMode!=null)})capabilities.Children.Add(Row(p.Item1,Availability(p.Item2)));
+        foreach(var p in new (string,bool)[]{("Thermal mode",state?.Thermal!=null),("Charging modes",state?.Mode!=null),("Microphone mute",state?.Muted!=null),("Touchpad lock",state?.TouchpadLocked!=null),("Refresh rate",state?.AvailableHz?.Length>=2),("Always-on USB",state?.UsbMode!=null)})capabilities.Children.Add(Row(p.Item1,Availability(p.Item2)));
         capabilities.Children.Add(Text(T("Generation and extra firmware features are not inferred from the model name.","لا يتم استنتاج الجيل أو ميزات الفيرموير الإضافية من اسم الموديل."),12));
         lanes[0].Children.Add(Card(T("Platform & Capabilities","المنصة والإمكانيات"),"\uE946",capabilities));
         var networkCards=new List<DeviceCard>();

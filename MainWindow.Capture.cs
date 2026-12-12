@@ -176,7 +176,7 @@ public sealed partial class MainWindow
         foreach(string accent in new[]{"#00A6A6","#0078D4","#744DA9","#D83B01"}) {
             settings.AccentColor=accent;current=current! with { Percent=60 };view="main";Render();await geometryReady;
             if(BatteryColorFor(60)!=Windows.UI.Color.FromArgb(255,156,218,155) || BatteryColorFor(20)!=Windows.UI.Color.FromArgb(255,252,225,0) || BatteryColorFor(5)!=Windows.UI.Color.FromArgb(255,255,153,164))throw new InvalidOperationException("Battery accent or warning thresholds failed");
-            var hoverTile=tileButtons["conserve"];hoverTile.IsEnabled=true;hoverTile.IsChecked=true;
+            var hoverTile=(ToggleButton)tileButtons["conserve"];hoverTile.IsEnabled=true;hoverTile.IsChecked=true;
             var normal=((SolidColorBrush)hoverTile.Resources["ToggleButtonBackgroundChecked"]).Color;
             var hover=((SolidColorBrush)hoverTile.Resources["ToggleButtonBackgroundCheckedPointerOver"]).Color;
             if(hover.R!=Math.Max(0,normal.R-16) || hover.G!=Math.Max(0,normal.G-13) || hover.B!=Math.Max(0,normal.B-16))throw new InvalidOperationException("Hover must preserve default tint steps for the current accent");
