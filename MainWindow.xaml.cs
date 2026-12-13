@@ -274,7 +274,6 @@ public sealed partial class MainWindow : Window
         canvas.Margin = new Thickness(0);
         L.Set(settings.Language);
         ApplyTheme();
-        restoreAfterGeometry = false;
         if (tray != null) tray.SetItems(TrayItems());
         titleBar.Children.Clear(); titleBar.ColumnDefinitions.Clear();
         titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -305,7 +304,6 @@ public sealed partial class MainWindow : Window
         ResizeForContent();
     }
 
-    bool restoreAfterGeometry;
     Task geometryReady = Task.CompletedTask;
     readonly SemaphoreSlim geometryLock = new(1, 1);
     int geometryGeneration;

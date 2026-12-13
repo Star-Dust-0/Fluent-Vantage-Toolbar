@@ -184,40 +184,30 @@ public sealed partial class MainWindow
         var reorder = new Button { Content = reorderMode ? (L.Ar ? "تم" : "Done") : (L.Ar ? "ترتيب" : "Reorder"), Padding = new Thickness(12, 4, 12, 4), HorizontalAlignment = HorizontalAlignment.Right };
         Grid.SetColumn(reorder, 1); buttonHeading.Children.Add(reorder); stack.Children.Add(buttonHeading);
 
-        // Native WinUI ListView with built-in drag-and-drop reordering.
+        // Native WinUI ListView with ReorderThemeTransition and elevated-safe pointer dragging
+        // (WinRT OLE CanReorderItems/DoDragDrop is blocked by Windows in elevated/Administrator processes).
         var list = new ListView
         {
             SelectionMode = ListViewSelectionMode.None,
-            CanReorderItems = reorderMode,
-            AllowDrop = reorderMode,
             IsItemClickEnabled = false,
             Padding = new Thickness(0)
-        };
-        list.DragItemsStarting += (_, _) => { reordering = true; reorderPresses++; };
-        list.DragItemsCompleted += (_, _) =>
-        {
-            reordering = false;
-            reorderReleases++;
-            settings.TileOrder = list.Items.OfType<FrameworkElement>().Select(r => (string)r.Tag).ToList();
-            if (!preview) settings.Save();
         };
         reorderList = list;
 
         void PopulateRows()
         {
             list.Items.Clear();
-            list.CanReorderItems = reorderMode;
-            list.AllowDrop = reorderMode;
             foreach (var tile in OrderedTiles())
             {
                 var row = new Grid { MinHeight = 40, Tag = tile.Id, Background = TransparentBrush, HorizontalAlignment = HorizontalAlignment.Stretch };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition());
-                var handle = new Border { Width = 32, MinHeight = 40, Visibility = reorderMode ? Visibility.Visible : Visibility.Collapsed, Background = TransparentBrush, Child = new FontIcon { Glyph = "\uE700", FontSize = 16 } };
+                var handle = new Border { ManipulationMode = Microsoft.UI.Xaml.Input.ManipulationModes.None, Width = 32, MinHeight = 40, Visibility = reorderMode ? Visibility.Visible : Visibility.Collapsed, Background = TransparentBrush, Child = new FontIcon { Glyph = "\uE700", FontSize = 16 } };
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(handle, L.Ar ? "اسحب لترتيب " + L.T(tile.LabelKey) : "Drag to reorder " + L.T(tile.LabelKey));
                 row.Children.Add(handle);
                 var toggleRow = (FrameworkElement)ToggleRow(L.T(tile.LabelKey), settings.IsTileVisible(tile.Id), on => { settings.SetTileVisible(tile.Id, on); if (!preview) settings.Save(); });
                 toggleRow.IsHitTestVisible = !reorderMode; toggleRow.Opacity = reorderMode ? .65 : 1; Grid.SetColumn(toggleRow, 1); row.Children.Add(toggleRow);
+                AttachReorderPointer(handle, row, list);
                 list.Items.Add(row);
             }
         }

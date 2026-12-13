@@ -70,7 +70,7 @@ public sealed partial class MainWindow
         visual.StartAnimation("Translation.Y", slide);
         visual.StartAnimation("Opacity", fade);
         batch.End();
-        return done.Task;
+        return Task.WhenAny(done.Task, Task.Delay((int)durationMs + 150));
     }
 
     async Task PresentPreparedAsync()

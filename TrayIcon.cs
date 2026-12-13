@@ -79,7 +79,6 @@ sealed partial class TrayIcon : IDisposable
     readonly Action<int> _onMenu;
     readonly Func<int, int, bool>? _onContext;
     readonly UISettings _uiSettings = new();
-    public Action? OnHover;
     public Action? OnSystemThemeChanged;
     (int id, string text)[] _items;
     public void SetItems((int id, string text)[] items) => _items = items;
@@ -195,8 +194,7 @@ sealed partial class TrayIcon : IDisposable
             {
                 try { OnTrayButton?.Invoke(); } catch { }
             }
-            if (ev == WM_MOUSEMOVE) { try { OnHover?.Invoke(); } catch { } }
-            else if (ev is WM_LBUTTONUP or NIN_SELECT or NIN_KEYSELECT)
+            if (ev is WM_LBUTTONUP or NIN_SELECT or NIN_KEYSELECT)
             {
                 long now = Environment.TickCount64;
                 if (now - _lastClickTick > 80) { _lastClickTick = now; _onClick(); }
