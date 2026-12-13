@@ -1,3 +1,17 @@
+## 2.0.0
+
+### Changes
+- Native Windows 11 tray context menu powered by WinUI 3 `MenuFlyout` and `NOTIFYICON_VERSION_4`, replacing legacy Win32 popup menus and undocumented theme hooks.
+- Native Windows App Notifications (`AppNotificationManager`) for update alerts with interactive actions, while keeping the in-app verified downloader.
+- Native Win32 CCD (`QueryDisplayConfig` / `ChangeDisplaySettingsEx`) display refresh control, removing the external `WindowsDisplayAPI` dependency.
+- Native DXGI 64-bit dedicated GPU VRAM reporting in the device dashboard (matching Windows Task Manager).
+- Event-driven battery, AC power (`WM_POWERBROADCAST` + WinRT `Battery.AggregateBattery`), microphone mute/device (`WASAPI`), and system theme (`UISettings.ColorValuesChanged`) updates for lower background CPU usage and instant UI response.
+- GPU-accelerated WinUI Composition animations for flyout open/close and page transitions, replacing UI-thread dependent Storyboard animations.
+- Native WinUI `ListView` drag-and-drop tile reordering in Settings.
+- Faster flyout opening by skipping runtime `RenderTargetBitmap` pixel scans and caching theme brushes and crisp vector thermal mode icons.
+- Added `Custom` thermal mode handling, single-IOCTL `EnergyDrv` reads, cached WMI probes, and safer button state handling (thermal tile as an action button, no premature toggle flips before hardware confirmation).
+- Fixed cross-elevation IPC permissions (`EventWaitHandle` DACL), `Program Files` launch error logging path, `installButtons` memory leak, `schtasks` pipe deadlock, startup tray registration retries, hardcoded warranty fallback URL, Arabic touchpad label, and missing multi-language translations.
+
 ## 1.1.0
 
 ### Changes

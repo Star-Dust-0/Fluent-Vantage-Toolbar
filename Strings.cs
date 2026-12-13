@@ -35,7 +35,7 @@ static class L
         ["tile.mic"] = ("Mute mic", "كتم الميكروفون"),
         ["tile.conserve"] = ("Conserve mode", "وضع الحفاظ"),
         ["tile.rapid"] = ("Rapid charging", "شحن سريع"),
-        ["tile.touchpad"] = ("Touchpad", "قفل اللمس"),
+        ["tile.touchpad"] = ("Touchpad", "لوحة اللمس"),
         ["tile.refresh"] = ("Refresh rate", "معدل التحديث"),
         ["tile.usb"] = ("Always-on USB", "طاقة USB الدائمة"),
         ["menu.open"] = ("Open", "فتح"),
