@@ -13,10 +13,10 @@ namespace FluentLegionToolbar;
 /// <summary>Hosts a native WinUI 3 MenuFlyout anchored at the tray right-click cursor position.</summary>
 internal sealed partial class TrayMenuWindow : Window
 {
-    [LibraryImport("user32.dll")] static partial uint GetDpiForWindow(IntPtr h);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] static partial bool SetForegroundWindow(IntPtr h);
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static partial IntPtr GetWindowLongPtr(IntPtr h, int i);
-    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static partial IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);
+    [LibraryImport("user32.dll")] private static partial uint GetDpiForWindow(IntPtr h);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SetForegroundWindow(IntPtr h);
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static partial IntPtr GetWindowLongPtr(IntPtr h, int i);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static partial IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);
 
     readonly Grid anchor = new() { Background = new SolidColorBrush(Colors.Transparent), Width = 1, Height = 1 };
     readonly MenuFlyout flyout = new();

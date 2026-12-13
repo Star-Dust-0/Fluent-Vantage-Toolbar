@@ -17,18 +17,18 @@ static partial class Startup
     {
         public int nLength;
         public IntPtr lpSecurityDescriptor;
-        [MarshalAs(UnmanagedType.Bool)] public bool bInheritHandle;
+        public int bInheritHandle;
     }
 
     [LibraryImport("advapi32.dll", EntryPoint = "ConvertStringSecurityDescriptorToSecurityDescriptorW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static partial bool ConvertStringSecurityDescriptorToSecurityDescriptor(string stringSecurityDescriptor, uint revision, out IntPtr securityDescriptor, IntPtr securityDescriptorSize);
+    private static partial bool ConvertStringSecurityDescriptorToSecurityDescriptor(string stringSecurityDescriptor, uint revision, out IntPtr securityDescriptor, IntPtr securityDescriptorSize);
 
     [LibraryImport("kernel32.dll", EntryPoint = "CreateEventW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
-    static partial SafeWaitHandle CreateEvent(ref SECURITY_ATTRIBUTES lpEventAttributes, [MarshalAs(UnmanagedType.Bool)] bool bManualReset, [MarshalAs(UnmanagedType.Bool)] bool bInitialState, string lpName);
+    private static partial SafeWaitHandle CreateEvent(ref SECURITY_ATTRIBUTES lpEventAttributes, [MarshalAs(UnmanagedType.Bool)] bool bManualReset, [MarshalAs(UnmanagedType.Bool)] bool bInitialState, string lpName);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
-    static partial IntPtr LocalFree(IntPtr hMem);
+    private static partial IntPtr LocalFree(IntPtr hMem);
 
     /// <summary>Creates a named auto-reset event with a DACL granting Interactive Users modify/synchronize access so non-elevated instances can signal an elevated instance.</summary>
     public static EventWaitHandle CreateSharedEvent(string name)
@@ -39,7 +39,7 @@ static partial class Startup
         {
             try
             {
-                var sa = new SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf<SECURITY_ATTRIBUTES>(), lpSecurityDescriptor = sd, bInheritHandle = false };
+                var sa = new SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf<SECURITY_ATTRIBUTES>(), lpSecurityDescriptor = sd, bInheritHandle = 0 };
                 var handle = CreateEvent(ref sa, false, false, name);
                 if (!handle.IsInvalid)
                 {

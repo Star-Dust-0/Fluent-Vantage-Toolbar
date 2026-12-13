@@ -29,7 +29,7 @@ internal static unsafe partial class DeviceDashboard
     }
 
     [LibraryImport("dxgi.dll")]
-    static partial int CreateDXGIFactory1(ref Guid riid, out IntPtr factory);
+    private static partial int CreateDXGIFactory1(ref Guid riid, out IntPtr factory);
 
     /// <summary>Reads 64-bit dedicated GPU VRAM via native DXGI (same API as Task Manager).</summary>
     static Dictionary<string, ulong> ReadDxgiVram()

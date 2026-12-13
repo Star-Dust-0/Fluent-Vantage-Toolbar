@@ -38,16 +38,16 @@ sealed partial class TrayIcon : IDisposable
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int left, top, right, bottom; }
     [StructLayout(LayoutKind.Sequential)] struct NOTIFYICONIDENTIFIER { public uint cbSize; public IntPtr hWnd; public uint uID; public Guid guidItem; }
 
-    [LibraryImport("shell32.dll")] static partial int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER id, out RECT r);
+    [LibraryImport("shell32.dll")] private static partial int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER id, out RECT r);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool Shell_NotifyIconW(uint msg, ref NOTIFYICONDATA d);
     [DllImport("comctl32.dll")] static extern bool SetWindowSubclass(IntPtr h, SubclassProc p, UIntPtr id, UIntPtr data);
     [DllImport("comctl32.dll")] static extern bool RemoveWindowSubclass(IntPtr h, SubclassProc p, UIntPtr id);
-    [LibraryImport("comctl32.dll")] static partial IntPtr DefSubclassProc(IntPtr h, uint m, IntPtr w, IntPtr l);
-    [LibraryImport("user32.dll", EntryPoint = "LoadImageW", StringMarshalling = StringMarshalling.Utf16)] static partial IntPtr LoadImageW(IntPtr inst, string name, uint type, int cx, int cy, uint flags);
-    [LibraryImport("user32.dll")] static partial int GetSystemMetrics(int i);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] static partial bool DestroyIcon(IntPtr h);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] static partial bool GetCursorPos(out POINT p);
-    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)] static partial uint RegisterWindowMessageW(string s);
+    [LibraryImport("comctl32.dll")] private static partial IntPtr DefSubclassProc(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [LibraryImport("user32.dll", EntryPoint = "LoadImageW", StringMarshalling = StringMarshalling.Utf16)] private static partial IntPtr LoadImageW(IntPtr inst, string name, uint type, int cx, int cy, uint flags);
+    [LibraryImport("user32.dll")] private static partial int GetSystemMetrics(int i);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DestroyIcon(IntPtr h);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetCursorPos(out POINT p);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)] private static partial uint RegisterWindowMessageW(string s);
 
     public Func<bool>? IsDark;
     /// <summary>Fired on any tray button press; used by capture tests to prove callback routing.</summary>

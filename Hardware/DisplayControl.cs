@@ -119,20 +119,20 @@ static unsafe partial class DisplayControl
     }
 
     [LibraryImport("user32.dll")]
-    static partial int GetDisplayConfigBufferSizes(uint flags, out uint numPathArrayElements, out uint numModeInfoArrayElements);
+    private static partial int GetDisplayConfigBufferSizes(uint flags, out uint numPathArrayElements, out uint numModeInfoArrayElements);
 
     [LibraryImport("user32.dll")]
-    static partial int QueryDisplayConfig(uint flags, ref uint numPathArrayElements, DISPLAYCONFIG_PATH_INFO* pathArray, ref uint numModeInfoArrayElements, DISPLAYCONFIG_MODE_INFO* modeInfoArray, IntPtr currentTopologyId);
+    private static partial int QueryDisplayConfig(uint flags, ref uint numPathArrayElements, DISPLAYCONFIG_PATH_INFO* pathArray, ref uint numModeInfoArrayElements, DISPLAYCONFIG_MODE_INFO* modeInfoArray, IntPtr currentTopologyId);
 
     [LibraryImport("user32.dll")]
-    static partial int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_SOURCE_DEVICE_NAME requestPacket);
+    private static partial int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_SOURCE_DEVICE_NAME requestPacket);
 
     [LibraryImport("user32.dll", EntryPoint = "EnumDisplaySettingsExW", StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static partial bool EnumDisplaySettingsEx(string deviceName, int modeNum, ref DEVMODEW devMode, uint flags);
+    private static partial bool EnumDisplaySettingsEx(string deviceName, int modeNum, ref DEVMODEW devMode, uint flags);
 
     [LibraryImport("user32.dll", EntryPoint = "ChangeDisplaySettingsExW", StringMarshalling = StringMarshalling.Utf16)]
-    static partial int ChangeDisplaySettingsEx(string deviceName, ref DEVMODEW devMode, IntPtr hwnd, uint flags, IntPtr lParam);
+    private static partial int ChangeDisplaySettingsEx(string deviceName, ref DEVMODEW devMode, IntPtr hwnd, uint flags, IntPtr lParam);
 
     static (string gdiName, uint outputTechnology)[] GetActivePaths()
     {

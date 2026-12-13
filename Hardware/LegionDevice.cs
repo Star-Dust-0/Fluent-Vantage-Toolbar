@@ -18,18 +18,18 @@ public sealed partial class LegionDevice : IDisposable
     [StructLayout(LayoutKind.Sequential)] struct PowerStatus { public byte AC, Flags, Percent, Reserved; public uint Life, FullLife; }
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static partial bool GetSystemPowerStatus(out PowerStatus status);
+    private static partial bool GetSystemPowerStatus(out PowerStatus status);
 
     [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
-    static partial SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+    private static partial SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static partial bool DeviceIoControl(SafeFileHandle handle, uint code, ref uint input, uint inputLength, out uint output, uint outputLength, out uint returned, IntPtr overlapped);
+    private static partial bool DeviceIoControl(SafeFileHandle handle, uint code, ref uint input, uint inputLength, out uint output, uint outputLength, out uint returned, IntPtr overlapped);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static partial bool DeviceIoControl(SafeFileHandle handle, uint code, ref uint input, uint inputLength, [Out] byte[] output, uint outputLength, out uint returned, IntPtr overlapped);
+    private static partial bool DeviceIoControl(SafeFileHandle handle, uint code, ref uint input, uint inputLength, [Out] byte[] output, uint outputLength, out uint returned, IntPtr overlapped);
 
     readonly SemaphoreSlim gate = new(1);
     readonly object driverQueue = new();
@@ -335,7 +335,7 @@ public sealed partial class LegionDevice : IDisposable
         [FieldOffset(8)] public KeyInput keyboard;
     }
     [LibraryImport("user32.dll", SetLastError = true)]
-    static partial uint SendInput(uint count, Input[] input, int size);
+    private static partial uint SendInput(uint count, Input[] input, int size);
 
     public Task SetTouchpadAsync(bool locked) => Task.Run(async () =>
     {
