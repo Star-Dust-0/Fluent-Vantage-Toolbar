@@ -1,78 +1,94 @@
-using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
+using System.Numerics;
 using FluentLegionToolbar.Hardware;
 using Microsoft.UI;
-using Microsoft.UI.Dispatching;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
-using Windows.Graphics;
 namespace FluentLegionToolbar;
 
 public sealed partial class MainWindow
 {
-
     UIElement AccentPicker()
     {
-        var stack=new StackPanel { Spacing=10 };
-        stack.Children.Add(Text(L.Ar ? "لون التطبيق" : "Accent color",14,true));
-        var swatches=new StackPanel { Orientation=Orientation.Horizontal,Spacing=8 };
-        foreach(string hex in new[]{"#0078D4","#00A6A6","#9CDA9B","#744DA9","#D83B01","#C239B3","#107C10"}) {
-            var button=new Button { Width=40,Height=40,Padding=new Thickness(3),Background=new SolidColorBrush(ParseAccent(hex)!.Value),
-                BorderBrush=Primary,BorderThickness=new Thickness(settings.AccentColor==hex?3:0),Content=settings.AccentColor==hex ? "✓" : "",Foreground=new SolidColorBrush(Colors.White) };
-            ToolTipService.SetToolTip(button,hex);
-            button.Click+=(_,_)=>{settings.AccentColor=hex;settings.Save();dashboard=null;Render();};swatches.Children.Add(button);
+        var stack = new StackPanel { Spacing = 10 };
+        stack.Children.Add(Text(L.Ar ? "لون التطبيق" : "Accent color", 14, true));
+        var swatches = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (string hex in new[] { "#0078D4", "#00A6A6", "#9CDA9B", "#744DA9", "#D83B01", "#C239B3", "#107C10" })
+        {
+            var button = new Button
+            {
+                Width = 40,
+                Height = 40,
+                Padding = new Thickness(3),
+                Background = new SolidColorBrush(ParseAccent(hex)!.Value),
+                BorderBrush = Primary,
+                BorderThickness = new Thickness(settings.AccentColor == hex ? 3 : 0),
+                Content = settings.AccentColor == hex ? "✓" : "",
+                Foreground = WhiteBrush
+            };
+            ToolTipService.SetToolTip(button, hex);
+            button.Click += (_, _) => { settings.AccentColor = hex; settings.Save(); dashboard = null; Render(); }; swatches.Children.Add(button);
         }
         stack.Children.Add(swatches);
-        var actions=new StackPanel { Orientation=Orientation.Horizontal,Spacing=8 };
-        var custom=new Button { Content=L.Ar ? "لون مخصص" : "Custom color" };
-        custom.Click+=async(_,_)=>{
-            var picker=new ColorPicker { IsAlphaEnabled=false,IsColorSpectrumVisible=true,IsColorSliderVisible=true,IsHexInputVisible=true,
-                Color=ParseAccent(settings.AccentColor) ?? new Windows.UI.ViewManagement.UISettings().GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent),MaxWidth=380 };
-            dialogOpen=true;
-            try {
-                var dialog=new ContentDialog { XamlRoot=Root.XamlRoot,Title=L.Ar ? "اختر لون التطبيق" : "Choose accent color",Content=picker,
-                    PrimaryButtonText=L.Ar ? "تطبيق" : "Apply",CloseButtonText=L.Ar ? "إلغاء" : "Cancel",DefaultButton=ContentDialogButton.Primary };
-                if(await dialog.ShowAsync()==ContentDialogResult.Primary){settings.AccentColor=$"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";settings.Save();dashboard=null;Render();}
-            } finally {dialogOpen=false;}
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var custom = new Button { Content = L.Ar ? "لون مخصص" : "Custom color" };
+        custom.Click += async (_, _) =>
+        {
+            var picker = new ColorPicker
+            {
+                IsAlphaEnabled = false,
+                IsColorSpectrumVisible = true,
+                IsColorSliderVisible = true,
+                IsHexInputVisible = true,
+                Color = ParseAccent(settings.AccentColor) ?? UiSettings.GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent),
+                MaxWidth = 380
+            };
+            dialogOpen = true;
+            try
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = Root.XamlRoot,
+                    Title = L.Ar ? "اختر لون التطبيق" : "Choose accent color",
+                    Content = picker,
+                    PrimaryButtonText = L.Ar ? "تطبيق" : "Apply",
+                    CloseButtonText = L.Ar ? "إلغاء" : "Cancel",
+                    DefaultButton = ContentDialogButton.Primary
+                };
+                if (await dialog.ShowAsync() == ContentDialogResult.Primary) { settings.AccentColor = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}"; settings.Save(); dashboard = null; Render(); }
+            }
+            finally { dialogOpen = false; }
         };
-        var reset=new Button { Content=L.Ar ? "استعادة الافتراضي" : "Restore default" };
-        reset.Click+=(_,_)=>{settings.AccentColor=AppSettings.DefaultAccentColor;settings.Save();dashboard=null;Render();};
-        actions.Children.Add(custom);actions.Children.Add(reset);stack.Children.Add(actions);
-        stack.Children.Add(Text(settings.AccentColor ?? AppSettings.DefaultAccentColor,12,false,SecondaryText));
-        return Card(stack,new Thickness(14));
+        var reset = new Button { Content = L.Ar ? "استعادة الافتراضي" : "Restore default" };
+        reset.Click += (_, _) => { settings.AccentColor = AppSettings.DefaultAccentColor; settings.Save(); dashboard = null; Render(); };
+        actions.Children.Add(custom); actions.Children.Add(reset); stack.Children.Add(actions);
+        stack.Children.Add(Text(settings.AccentColor ?? AppSettings.DefaultAccentColor, 12, false, SecondaryText));
+        return Card(stack, new Thickness(14));
     }
+
     async void Navigate(string target) { try { await NavigateAsync(target); } catch (Exception ex) { DiagnosticLog.Write("Navigate " + target + " failed: " + ex); } }
+
     async Task NavigateAsync(string target)
     {
-        if(pageNavigating || target==view)return;
-        pageNavigating=true;
-        try {
-            await geometryReady;view=target;Render();await geometryReady;
-            if(MotionEnabled && flyoutVisible) {
-                var slide=new TranslateTransform{Y=24};
-                body.RenderTransform=slide;
-                var motion=new Microsoft.UI.Xaml.Media.Animation.Storyboard();
-                var done=new TaskCompletionSource<bool>();
-                motion.Completed+=(_,_)=>done.TrySetResult(true);
-                void Add(DependencyObject element,string property,double from,double to) {
-                    var a=new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation{From=from,To=to,Duration=new Duration(TimeSpan.FromMilliseconds(200)),EnableDependentAnimation=true,EasingFunction=new Microsoft.UI.Xaml.Media.Animation.CubicEase{EasingMode=Microsoft.UI.Xaml.Media.Animation.EasingMode.EaseOut}};
-                    Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(a,element);Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(a,property);motion.Children.Add(a);
-                }
-                Add(slide,"Y",24,0);
-                Add(body,"Opacity",0,1);
-                motion.Begin();
-                await done.Task;
-                motion.Stop();
-                body.Opacity=1;
-                body.RenderTransform=new TranslateTransform();
+        if (pageNavigating || target == view) return;
+        pageNavigating = true;
+        try
+        {
+            await geometryReady; view = target; Render(); await geometryReady;
+            if (MotionEnabled && flyoutVisible)
+            {
+                var bodyVisual = ElementCompositionPreview.GetElementVisual(body);
+                bodyVisual.Properties.InsertVector3("Translation", new Vector3(0f, 24f, 0f));
+                bodyVisual.Opacity = 0f;
+                await AnimateElementAsync(body, show: true, distance: 24, durationMs: 200);
+                ResetCompositionVisual(body);
             }
-            if(target=="battery" && !preview)_ = LoadBatteryAsync();
-            if(target=="warranty" && !preview)_ = LoadWarrantyAsync(false);
-        } finally {pageNavigating=false;}
+            if (target == "battery" && !preview) _ = LoadBatteryAsync();
+            if (target == "warranty" && !preview) _ = LoadWarrantyAsync(false);
+        }
+        finally { pageNavigating = false; }
     }
 
     UIElement BuildMain()
@@ -133,14 +149,14 @@ public sealed partial class MainWindow
         // Availability details belong in Settings, not the main flyout.
         if (settings.ShowWarranty)
         {
-            var warrantyLink = new HyperlinkButton { Content = L.T("warranty.link"), HorizontalAlignment = HorizontalAlignment.Right, Padding=new Thickness(0), MinHeight=0, VerticalAlignment=VerticalAlignment.Top };
+            var warrantyLink = new HyperlinkButton { Content = L.T("warranty.link"), HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(0), MinHeight = 0, VerticalAlignment = VerticalAlignment.Top };
             warrantyLink.Click += (_, _) => Navigate("warranty");
             stack.Children.Add(warrantyLink);
         }
         return stack;
     }
 
-    void OpenDashboard(){dashboard=new DeviceDashboardWindow(settings.Theme,current,preview);Navigate("device");}
+    void OpenDashboard() { dashboard = new DeviceDashboardWindow(settings.Theme, current, preview); Navigate("device"); }
 
     // ---- settings ----
     UIElement BuildSettings()
@@ -161,28 +177,43 @@ public sealed partial class MainWindow
         theme.SelectionChanged += (_, _) => { string chosen = theme.SelectedIndex switch { 1 => "light", 2 => "dark", _ => "system" }; if (chosen == settings.Theme) return; settings.Theme = chosen; settings.Save(); Render(); };
         stack.Children.Add(theme);
         stack.Children.Add(AccentPicker());
-        
+
         stack.Children.Add(new TextBlock { Height = 4 });
-        var buttonHeading=new Grid();buttonHeading.ColumnDefinitions.Add(new ColumnDefinition());buttonHeading.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        buttonHeading.Children.Add(Text(L.T("settings.buttons"),14,true));
-        var reorder=new Button{Content=reorderMode?(L.Ar?"تم":"Done"):(L.Ar?"ترتيب":"Reorder"),Padding=new Thickness(12,4,12,4),HorizontalAlignment=HorizontalAlignment.Right};
-        Grid.SetColumn(reorder,1);buttonHeading.Children.Add(reorder);stack.Children.Add(buttonHeading);
-        var rows=new StackPanel{Spacing=2};reorderRows=rows;
-        void PopulateRows() {
-            rows.Children.Clear();
-            foreach(var tile in OrderedTiles()) {
-                var row=new Grid{MinHeight=40,Tag=tile.Id,Background=new SolidColorBrush(Colors.Transparent)};
-                row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new ColumnDefinition());
-                var handle=new Border{ManipulationMode=Microsoft.UI.Xaml.Input.ManipulationModes.None,Width=32,MinHeight=40,Visibility=reorderMode?Visibility.Visible:Visibility.Collapsed,Background=new SolidColorBrush(Colors.Transparent),Child=new FontIcon{Glyph="\uE700",FontSize=16}};
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(handle,L.Ar?"اسحب لترتيب "+L.T(tile.LabelKey):"Drag to reorder "+L.T(tile.LabelKey));
+        var buttonHeading = new Grid(); buttonHeading.ColumnDefinitions.Add(new ColumnDefinition()); buttonHeading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        buttonHeading.Children.Add(Text(L.T("settings.buttons"), 14, true));
+        var reorder = new Button { Content = reorderMode ? (L.Ar ? "تم" : "Done") : (L.Ar ? "ترتيب" : "Reorder"), Padding = new Thickness(12, 4, 12, 4), HorizontalAlignment = HorizontalAlignment.Right };
+        Grid.SetColumn(reorder, 1); buttonHeading.Children.Add(reorder); stack.Children.Add(buttonHeading);
+
+        // Native WinUI ListView with ReorderThemeTransition and elevated-safe pointer dragging
+        // (WinRT OLE CanReorderItems/DoDragDrop is blocked by Windows in elevated/Administrator processes).
+        var list = new ListView
+        {
+            SelectionMode = ListViewSelectionMode.None,
+            IsItemClickEnabled = false,
+            Padding = new Thickness(0)
+        };
+        reorderList = list;
+
+        void PopulateRows()
+        {
+            list.Items.Clear();
+            foreach (var tile in OrderedTiles())
+            {
+                var row = new Grid { MinHeight = 40, Tag = tile.Id, Background = TransparentBrush, HorizontalAlignment = HorizontalAlignment.Stretch };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition());
+                var handle = new Border { ManipulationMode = Microsoft.UI.Xaml.Input.ManipulationModes.None, Width = 32, MinHeight = 40, Visibility = reorderMode ? Visibility.Visible : Visibility.Collapsed, Background = TransparentBrush, Child = new FontIcon { Glyph = "\uE700", FontSize = 16 } };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(handle, L.Ar ? "اسحب لترتيب " + L.T(tile.LabelKey) : "Drag to reorder " + L.T(tile.LabelKey));
                 row.Children.Add(handle);
-                var toggleRow=(FrameworkElement)ToggleRow(L.T(tile.LabelKey),settings.IsTileVisible(tile.Id),on=>{settings.SetTileVisible(tile.Id,on);if(!preview)settings.Save();});
-                toggleRow.IsHitTestVisible=!reorderMode;toggleRow.Opacity=reorderMode?.65:1;Grid.SetColumn(toggleRow,1);row.Children.Add(toggleRow);
-                AttachReorderPointer(handle,row,rows);rows.Children.Add(row);
+                var toggleRow = (FrameworkElement)ToggleRow(L.T(tile.LabelKey), settings.IsTileVisible(tile.Id), on => { settings.SetTileVisible(tile.Id, on); if (!preview) settings.Save(); });
+                toggleRow.IsHitTestVisible = !reorderMode; toggleRow.Opacity = reorderMode ? .65 : 1; Grid.SetColumn(toggleRow, 1); row.Children.Add(toggleRow);
+                AttachReorderPointer(handle, row, list);
+                list.Items.Add(row);
             }
         }
-        reorder.Click+=(_,_)=>{if(reordering)return;reorderMode=!reorderMode;reorder.Content=reorderMode?(L.Ar?"تم":"Done"):(L.Ar?"ترتيب":"Reorder");PopulateRows();};
-        PopulateRows();stack.Children.Add(Card(rows,new Thickness(14,6,14,6)));
+        reorder.Click += (_, _) => { if (reordering) return; reorderMode = !reorderMode; reorder.Content = reorderMode ? (L.Ar ? "تم" : "Done") : (L.Ar ? "ترتيب" : "Reorder"); PopulateRows(); };
+        PopulateRows();
+        stack.Children.Add(Card(list, new Thickness(4, 6, 4, 6)));
 
         stack.Children.Add(new TextBlock { Height = 4 });
         stack.Children.Add(Text(L.T("settings.links"), 14, true));
@@ -192,8 +223,15 @@ public sealed partial class MainWindow
         stack.Children.Add(Card(links, new Thickness(14, 6, 14, 6)));
 
         stack.Children.Add(Text(L.Ar ? "قفل Fn يبدأ مفعّلاً في الواجهة. القراءة الحالية من النظام غير موثوقة؛ هذه ليست إشارة إلى الحالة الفعلية، ولا يغيّر البرنامج قفل Fn عند بدء التشغيل." : "Fn Lock starts ON in the UI. The current system reading is unreliable; this is an assumption, not a verified hardware state. Startup does not change Fn Lock.", 12, false, SecondaryText));
-        stack.Children.Add(Text(L.T("status.some"), 12, false, SecondaryText));
-        stack.Children.Add(Text(current?.Problems.Length > 0 ? string.Join("\n", current.Problems) : L.T("status.ok"), 12, false, SecondaryText));
+        if (current?.Problems.Length > 0)
+        {
+            stack.Children.Add(Text(L.T("status.some"), 12, false, SecondaryText));
+            stack.Children.Add(Text(string.Join("\n", current.Problems), 12, false, SecondaryText));
+        }
+        else
+        {
+            stack.Children.Add(Text(L.T("status.ok"), 12, false, SecondaryText));
+        }
         stack.Children.Add(Text(DiagnosticLog.Path, 11, false, SecondaryText));
         var logs = new Button { Content = L.Ar ? "فتح سجل التشخيص" : "Open diagnostic log", HorizontalAlignment = HorizontalAlignment.Stretch };
         logs.Click += (_, _) => OpenUrl(DiagnosticLog.Path);
@@ -201,8 +239,8 @@ public sealed partial class MainWindow
         var exit = new Button { Content = L.T("settings.exit"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 6, 0, 0) };
         exit.Click += (_, _) => ExitApp();
         stack.Children.Add(exit);
-        stack.Children.Add(ToggleRow(L.Ar ? "البحث التلقائي عن التحديثات" : "Automatically check for updates",settings.AutoCheckUpdates,on=>{settings.AutoCheckUpdates=on;settings.Save();}));
-        stack.Children.Add(Text(L.Ar ? "بعد 45 ثانية من التشغيل، ثم كل 6 ساعات. التنزيل والتثبيت بقرارك." : "45 seconds after launch, then every 6 hours. Download and install only when you choose.",12,false,SecondaryText));
+        stack.Children.Add(ToggleRow(L.Ar ? "البحث التلقائي عن التحديثات" : "Automatically check for updates", settings.AutoCheckUpdates, on => { settings.AutoCheckUpdates = on; settings.Save(); }));
+        stack.Children.Add(Text(L.Ar ? "بعد 45 ثانية من التشغيل، ثم كل 6 ساعات. التنزيل والتثبيت بقرارك." : "45 seconds after launch, then every 6 hours. Download and install only when you choose.", 12, false, SecondaryText));
         stack.Children.Add(UpdateCard());
         return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 12, 0) };
     }
@@ -233,11 +271,11 @@ public sealed partial class MainWindow
         var version = Text(L.T("about.version") + " " + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.2.0"), 13, false, SecondaryText); version.HorizontalAlignment = HorizontalAlignment.Center; stack.Children.Add(version);
         var dev = Text(L.T("about.developer"), 14); dev.HorizontalAlignment = HorizontalAlignment.Center; stack.Children.Add(dev);
         var contrib = Text(L.T("about.contrib"), 13, false); contrib.HorizontalAlignment = HorizontalAlignment.Center; contrib.TextAlignment = TextAlignment.Center; contrib.TextWrapping = TextWrapping.Wrap; stack.Children.Add(contrib);
-        var credit = new HyperlinkButton { Content=L.T("about.credit"), NavigateUri=new Uri("https://instinct.com"), FontSize=13, HorizontalAlignment=HorizontalAlignment.Center }; stack.Children.Add(credit);
+        var credit = new HyperlinkButton { Content = L.T("about.credit"), NavigateUri = new Uri("https://instinct.com"), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center }; stack.Children.Add(credit);
         var note = Text(L.T("about.note"), 12, false, SecondaryText); note.TextAlignment = TextAlignment.Center; note.Margin = new Thickness(8, 12, 8, 0); stack.Children.Add(note);
-        var repo = new HyperlinkButton { Content="GitHub Repo Link", NavigateUri=new Uri("https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar"), HorizontalAlignment=HorizontalAlignment.Center }; stack.Children.Add(repo);
+        var repo = new HyperlinkButton { Content = "GitHub Repo Link", NavigateUri = new Uri("https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar"), HorizontalAlignment = HorizontalAlignment.Center }; stack.Children.Add(repo);
         stack.Children.Add(UpdateCard(true));
-        return new ScrollViewer { Content=stack, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
+        return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
     // ---- warranty ----
@@ -294,9 +332,10 @@ public sealed partial class MainWindow
             var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             content.Children.Add(Glyph("\uE8A7", 14)); content.Children.Add(new TextBlock { Text = L.T("war.support"), FontSize = 14 });
             support.Content = content;
-            string url = warranty.Link ?? "https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/legion-series/legion-5-15ith6h/82jh";
+            string url = warranty.Link ?? "https://pcsupport.lenovo.com/";
             support.Click += (_, _) => OpenUrl(url);
             stack.Children.Add(support);
         }
         return new ScrollViewer { Content = Card(stack, new Thickness(20, 18, 20, 18)), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top };
-    }}
+    }
+}

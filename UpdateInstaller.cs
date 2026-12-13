@@ -39,9 +39,9 @@ static class UpdateInstaller
         var part = target + ".part";
         try
         {
-            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("FluentVantageToolbar/" + (typeof(UpdateInstaller).Assembly.GetName().Version?.ToString(3) ?? "0.0.0"));
-            using var response = await http.GetAsync(source, HttpCompletionOption.ResponseHeadersRead, cancel);
+            using var request = new HttpRequestMessage(HttpMethod.Get, source);
+            request.Headers.UserAgent.ParseAdd(SharedHttp.AppUserAgent);
+            using var response = await SharedHttp.Download.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel);
             response.EnsureSuccessStatusCode();
             if (!IsTrustedSource(response.RequestMessage?.RequestUri)) throw new InvalidOperationException("Download was redirected to an untrusted host.");
             long total = response.Content.Headers.ContentLength ?? asset.Size;

@@ -60,25 +60,29 @@ public static class Details
     }
 
     // Bind cached dates to this machine without storing its serial number in the cache.
-    static string? IdentityKey(string machineType,string serial) =>
-        DeviceInfo.ValidName(serial)?Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(machineType.Trim()+"|"+serial.Trim()))):null;
+    static string? IdentityKey(string machineType, string serial) =>
+        DeviceInfo.ValidName(serial) ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(machineType.Trim() + "|" + serial.Trim()))) : null;
     static string? CurrentIdentityKey()
     {
-        try {
-            using var search=new ManagementObjectSearcher("SELECT Name, IdentifyingNumber FROM Win32_ComputerSystemProduct");
-            using var rows=search.Get();foreach(ManagementObject row in rows)using(row)return IdentityKey(Convert.ToString(row["Name"])??"",Convert.ToString(row["IdentifyingNumber"])??"");
-        }catch{}
+        try
+        {
+            using var search = new ManagementObjectSearcher("SELECT Name, IdentifyingNumber FROM Win32_ComputerSystemProduct");
+            using var rows = search.Get(); foreach (ManagementObject row in rows) using (row) return IdentityKey(Convert.ToString(row["Name"]) ?? "", Convert.ToString(row["IdentifyingNumber"]) ?? "");
+        }
+        catch { }
         return null;
     }
     static string CachePath => Path.Combine(AppSettings.Folder, "warranty.json");
     sealed record WarrantyCache(string Identity, WarrantyResult Result);
     public static WarrantyResult? ReadCachedWarranty()
     {
-        try {
-            var key=CurrentIdentityKey();if(key==null || !File.Exists(CachePath))return null;
-            var cache=JsonSerializer.Deserialize<WarrantyCache>(File.ReadAllText(CachePath));
-            return cache?.Identity==key?cache.Result:null;
-        }catch{return null;}
+        try
+        {
+            var key = CurrentIdentityKey(); if (key == null || !File.Exists(CachePath)) return null;
+            var cache = JsonSerializer.Deserialize<WarrantyCache>(File.ReadAllText(CachePath));
+            return cache?.Identity == key ? cache.Result : null;
+        }
+        catch { return null; }
     }
 
     public static async Task<WarrantyResult?> FetchWarrantyAsync()
@@ -91,10 +95,12 @@ public static class Details
             foreach (ManagementObject row in rows) { using (row) { machineType = Convert.ToString(row["Name"]) ?? ""; serial = Convert.ToString(row["IdentifyingNumber"]) ?? ""; } }
         });
         if (!DeviceInfo.ValidName(serial)) return null;
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-        var body = new StringContent(JsonSerializer.Serialize(new { serialNumber = serial, machineType }), System.Text.Encoding.UTF8, "application/json");
-        using var response = await http.PostAsync("https://pcsupport.lenovo.com/dk/en/api/v4/upsell/redport/getIbaseInfo", body);
+        using var req = new HttpRequestMessage(HttpMethod.Post, "https://pcsupport.lenovo.com/dk/en/api/v4/upsell/redport/getIbaseInfo")
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new { serialNumber = serial, machineType }), System.Text.Encoding.UTF8, "application/json")
+        };
+        req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+        using var response = await SharedHttp.Default.SendAsync(req);
         response.EnsureSuccessStatusCode();
         var node = JsonNode.Parse(await response.Content.ReadAsStringAsync());
         if (node?["code"]?.GetValue<int>() != 0) return null;
@@ -107,14 +113,24 @@ public static class Details
         string? link = null;
         try
         {
-            var products = JsonNode.Parse(await http.GetStringAsync($"https://pcsupport.lenovo.com/dk/en/api/v4/mse/getproducts?productId={Uri.EscapeDataString(serial)}")) as JsonArray;
+            using var prodReq = new HttpRequestMessage(HttpMethod.Get, $"https://pcsupport.lenovo.com/dk/en/api/v4/mse/getproducts?productId={Uri.EscapeDataString(serial)}");
+            prodReq.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+            using var prodResp = await SharedHttp.Default.SendAsync(prodReq);
+            prodResp.EnsureSuccessStatusCode();
+            var products = JsonNode.Parse(await prodResp.Content.ReadAsStringAsync()) as JsonArray;
             var id = products?.FirstOrDefault()?["Id"]?.ToString();
             if (!string.IsNullOrEmpty(id)) link = "https://pcsupport.lenovo.com/products/" + id;
         }
         catch { }
         var result = new WarrantyResult(starts.Count > 0 ? starts.Min() : null, ends.Count > 0 ? ends.Max() : null, link);
-        try { Directory.CreateDirectory(AppSettings.Folder); File.WriteAllText(CachePath, JsonSerializer.Serialize(new WarrantyCache(IdentityKey(machineType,serial)!,result))); } catch { }
+        try
+        {
+            Directory.CreateDirectory(AppSettings.Folder);
+            var temp = CachePath + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(new WarrantyCache(IdentityKey(machineType, serial)!, result)));
+            File.Move(temp, CachePath, true);
+        }
+        catch { }
         return result;
     }
 }
-

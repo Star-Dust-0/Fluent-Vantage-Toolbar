@@ -207,7 +207,7 @@ sealed class UpdateToast : Window
         SetState("downloading");
         try
         {
-            _file = await UpdateInstaller.DownloadAsync(_asset, pct => { _bar.Value = pct; _sub.Text = "v" + _version + "  " + (int)pct + "%"; }, cts.Token);
+            _file = await UpdateInstaller.DownloadAsync(_asset, pct => DispatcherQueue.TryEnqueue(() => { _bar.Value = pct; _sub.Text = "v" + _version + "  " + (int)pct + "%"; }), cts.Token);
             _cts = null;
             SetState("ready");
         }
