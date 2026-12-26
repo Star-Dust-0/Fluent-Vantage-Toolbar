@@ -1,4 +1,7 @@
-<p align="center"><img src="app-icon.png" width="180" alt="أيقونة تطبيق Fluent Vantage Toolbar"></p>
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app-icon.png">
+  <img src="app-icon-light.png" width="180" alt="أيقونة تطبيق Fluent Vantage Toolbar">
+</picture></p>
 
 # Fluent Vantage Toolbar (العربية)
 
@@ -25,7 +28,7 @@
 </table>
 
 ## حالة المشروع
-إصدار عام مستقر (v1.0.0) متاح للتنزيل من صفحة [Releases](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases). تم التحقق من الأداة على جهاز المطوّر Legion 5 15ITH6H؛ أما باقي موديلات Legion وLOQ فهي متوقعة الدعم وغير مؤكدة.
+إصدار عام مستقر (v2.0.0) متاح للتنزيل من صفحة [Releases](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases). تم التحقق من الأداة على جهاز المطوّر Legion 5 15ITH6H؛ أما باقي موديلات Legion وLOQ فهي متوقعة الدعم وغير مؤكدة.
 
 ## أبرز الميزات
 - أيقونة Lenovo Legion الجديدة للتطبيق ولرمز منطقة الإعلام.
@@ -72,11 +75,9 @@
 ## التشغيل والبناء
 Windows x64 مع تعريفات Lenovo المتوافقة. نزّل أحدث إصدار من صفحة [Releases](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases). جميع الحزم مكتفية ذاتياً ولا تحتاج تثبيت .NET: اختر `installer-win-x64.exe` للتثبيت، أو `portable-win-x64.zip` للتشغيل دون تثبيت (فك الملف كاملاً ثم شغّل `FluentLegionToolbar.exe`؛ لا تنقل ملف exe وحده، لأن ملفات XAML والمكتبات المرافقة مطلوبة).
 
-للبناء من المصدر استخدم Visual Studio 2022 مع MSBuild وأدوات Windows/WinUI، ثم اتبع `.github/workflows/verify.yml`. هذا هو المسار الذي تم التحقق منه؛ `dotnet publish` وحده لم ينجح في إعداد أدوات PRI أثناء التجربة. سير العمل ينسخ ملفات XBF وPRI اللازمة إلى مجلد النشر قبل ضغطه.
 
 زر الإغلاق يغلق التطبيق بالكامل. النقر بعيداً عن اللوحة يخفيها مع إبقاء رمز منطقة الإعلام. يفتح النقر الأيسر اللوحة أو يخفيها، وتوفر القائمة اليمنى: فتح، إعدادات الشريط، حول. زر «إنهاء البرنامج» داخل صفحة الإعدادات.
 
-`--capture <file.png> --light|--dark --arabic` يرسم معاينة WinUI حقيقية ببيانات اختبار معلنة، ولا يلمس الجهاز. صور المعاينة ليست دليلاً على نجاح التحكم في العتاد أو إظهار Mica في جهاز المستخدم.
 
 ## التحقق على الجهاز
 1. تأكد من وجود فأرة خارجية قبل تجربة قفل لوحة اللمس.
@@ -101,4 +102,3 @@ Windows x64 مع تعريفات Lenovo المتوافقة. نزّل أحدث إ�
 ## المساهمون
 - محمد النجار: المطوّر.
 - app.instinct: مساهم في التطوير.
-
