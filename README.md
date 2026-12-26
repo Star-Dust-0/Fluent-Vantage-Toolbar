@@ -1,104 +1,155 @@
-<p align="center"><picture>
+<div align="center">
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="app-icon.png">
-  <img src="app-icon-light.png" width="180" alt="أيقونة تطبيق Fluent Vantage Toolbar">
-</picture></p>
+  <img src="app-icon-light.png" width="180" alt="Fluent Vantage Toolbar app icon">
+</picture>
 
-# Fluent Vantage Toolbar (العربية)
+# Fluent Vantage Toolbar
+### Battery status and quick controls for Legion and LOQ
 
-[English README](README.en.md)
+A small Windows 11-style toolbar for Lenovo **Legion** and **LOQ** laptops.
 
-أداة مفتوحة المصدر مبنية باستخدام WinUI 3 وMica لحواسيب Lenovo Legion وLOQ. طُوِّرت وجُرِّبت على جهاز المطوّر Legion 5 15ITH6H (82JH). يفتح رمز منطقة الإعلام لوحة عائمة بتصميم Windows 11 وأيقونات Segoe Fluent Icons.
+[**Download**](../../releases) · [Features](#features) · [Screenshots](#screenshots) · [Compatibility](#compatibility) · [Installation](#installation) · [العربية](README.ar.md)
+
+**Developed by Mohamed Elnaggar**  
+*[brought to you by Instinct](https://instinct.com)*
+
+</div>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="1-hero-light-8d5eba51.jpg" width="490" alt="اللوحة الرئيسية بالسمة الفاتحة على جهاز Legion 5 الخاص بالمطوّر مع البطارية وأزرار الإعدادات السريعة"></td>
-    <td align="center" width="50%"><img src="2-hero-dark-a551f007.jpg" width="490" alt="اللوحة الرئيسية بالسمة الداكنة على جهاز Legion 5 الخاص بالمطوّر مع البطارية وأزرار الإعدادات السريعة"></td>
+    <td align="center" width="50%"><img src="1-hero-light-8d5eba51.jpg" width="490" alt="Main flyout in light theme on a Legion 5 15ITH6H, showing battery status and quick settings tiles"></td>
+    <td align="center" width="50%"><img src="2-hero-dark-a551f007.jpg" width="490" alt="Main flyout in dark theme on a Legion 5 15ITH6H, showing battery status and quick settings tiles"></td>
   </tr>
 </table>
+
+<p align="center"><em>Main flyout in light and dark themes on a Legion 5 15ITH6H.</em></p>
+
+---
+
+## Why this project?
+
+Fluent Vantage Toolbar is an independent replacement for the familiar Lenovo Vantage Toolbar.
+
+I built this toolbar after Lenovo removed the original feature in favor of its widget. I kept the concept I liked: battery information and quick controls right by the taskbar. Then I brought it into the Windows 11 design language and made the quick controls customizable.
+
+### The original inspiration: Lenovo Vantage Toolbar
+
+Independent project, not an official Lenovo product or a replacement for the full Vantage app.
+
+## Screenshots
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="3-settings-accent-76738e5d.jpg" width="420" alt="إعدادات الشريط تعرض اللغة والسمة وألوان التمييز واللون المخصص"></td>
-    <td align="center" width="50%"><img src="6-battery-details-dbcb9a9e.jpg" width="420" alt="تفاصيل البطارية تعرض الشحن والصحة والسعة التصميمية والحالية وعدد الدورات وتاريخ التصنيع"></td>
+    <td align="center" width="50%"><img src="3-settings-accent-76738e5d.jpg" width="420" alt="Toolbar settings showing language, theme, accent color swatches and custom color"></td>
+    <td align="center" width="50%"><img src="6-battery-details-dbcb9a9e.jpg" width="420" alt="Battery details showing charge, health, design and full charge capacity, cycle count and manufacture date"></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="4-device-details-d3809785.jpg" width="420" alt="صفحة حول جهازك تعرض بطاقتي المعالج والرسوميات"></td>
-    <td align="center" width="50%"><img src="5-reorder-controls-79b5f67c.jpg" width="420" alt="قائمة أزرار الشاشة الرئيسية مع مفاتيح التبديل وزر ترتيب"></td>
+    <td align="center" width="50%"><img src="4-device-details-d3809785.jpg" width="420" alt="About your device showing CPU and GPU information cards"></td>
+    <td align="center" width="50%"><img src="5-reorder-controls-79b5f67c.jpg" width="420" alt="Main-screen button list with toggles and the Reorder button"></td>
   </tr>
 </table>
 
-## حالة المشروع
-إصدار عام مستقر (v2.0.0) متاح للتنزيل من صفحة [Releases](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases). تم التحقق من الأداة على جهاز المطوّر Legion 5 15ITH6H؛ أما باقي موديلات Legion وLOQ فهي متوقعة الدعم وغير مؤكدة.
+## Features
 
-## أبرز الميزات
-- أيقونة Lenovo Legion الجديدة للتطبيق ولرمز منطقة الإعلام.
-- قائمة النقر الأيمن: فتح، إعدادات الشريط، حول.
-- صفحة إعدادات (أيقونة الترس أعلى اللوحة): اللغة، السمة، إظهار وإخفاء أزرار الواجهة الرئيسية، وإظهار وإخفاء رابطي «تفاصيل البطارية» و«خيارات الضمان». أُزيل اختيار اللغة والسمة من الواجهة الرئيسية.
-- صفحة تفاصيل البطارية: الشحن الحالي، صحة البطارية، السعة التصميمية، سعة الشحن الكامل، عدد الدورات، تاريخ التصنيع.
-- بطاقة الضمان: الحالة، تاريخ البدء والانتهاء، الأيام المتبقية، رابط دعم Lenovo. تُقرأ من خادم دعم Lenovo باستخدام الرقم التسلسلي للجهاز، وتُحفظ نسخة محلية.
-- لون البطارية: أخضر، ثم أصفر عند 20% أو أقل، ثم أحمر عند 5% أو أقل.
-- إصلاح قفل Fn بنفس مسار التحكم في LenovoLegionToolkit، وتصميم جديد للأيقونة.
-- النافذة لا تظهر في شريط المهام، وتعمل كنافذة أداة من رمز منطقة الإعلام.
-- تشغيل في الخلفية بصلاحيات المسؤول بدون نافذة UAC عبر Task Scheduler (انظر قسم التشغيل التلقائي).
+| Control | Function |
+| :--- | :--- |
+| Battery at a glance | Charge percentage and charging status in a compact flyout |
+| Conserve mode | Switch to the device's battery-conservation mode |
+| Rapid charging | Enable rapid charging where the firmware supports it |
+| Mute mic | Mute active Windows microphone capture endpoints |
+| Touchpad | Toggle the supported touchpad-lock route |
+| Fn Lock | Toggle Fn Lock |
+| Refresh rate | Enable the panel's high refresh rate, or switch it off to use the lower supported rate |
+| Always-on USB | Toggle the supported always-on USB mode |
 
-## التشغيل التلقائي بصلاحيات المسؤول (SkipUAC)
-يقدّم المثبّت خيار «البدء مع Windows بصلاحيات المسؤول دون نافذة UAC» عبر مهمة مجدولة. وللإعداد اليدوي بدلاً من ذلك:
-1. فك الملف المضغوط كاملاً في مجلد ثابت لا تنقله لاحقاً.
-2. شغّل `install-startup.ps1` بزر الفأرة الأيمن ثم «Run with PowerShell». تطلب موافقة المسؤول مرة واحدة فقط.
-3. ينشئ السكربت مهمتين: `FluentLegionToolbar` تعمل عند تسجيل الدخول بوضع الخلفية وبأعلى الصلاحيات، و`FluentLegionToolbar-Open` تفتح اللوحة. بعدها يبدأ التطبيق مع كل دخول بدون نافذة UAC، وأي تشغيل عادي للملف التنفيذي يمرّر الطلب إلى المهمة تلقائياً.
-4. للإزالة شغّل `uninstall-startup.ps1`.
+Refresh rate and Always-on USB are hidden by default. Enable them in Settings when needed; existing saved choices are preserved.
 
-ملاحظة: يعمل التطبيق كعملية خلفية دائمة في منطقة الإعلام وليس كخدمة Windows، لأن واجهة WinUI لا تعمل داخل جلسة الخدمات.
+<details>
+<summary><b>Device information</b></summary>
 
-## الوظائف
-- قفل Fn عبر EnergyDrv مع فحص الدعم وتأكيد الحالة.
-- تبديل معدل تحديث الشاشة الداخلية بين المعدلين المدعومين فعلياً من اللوحة (الأدنى والأعلى) بالدقة الحالية، دون تغيير الشاشات الخارجية.
-- طاقة USB الدائمة مع فحص دعم التشغيل على البطارية. قد تستنزف البطارية، وتظل سياسات الفيرموير سارية.
-- قراءة نسبة البطارية والطاقة المتصلة وحالة الشحن من Windows.
-- كتم جميع الميكروفونات النشطة عبر Windows Core Audio، بما فيها الأجهزة الخارجية.
-- وضع الحفاظ على البطارية والشحن السريع عبر برنامج تشغيل Lenovo EnergyDrv. الوضعان متعارضان.
-- قفل لوحة اللمس عبر Lenovo WMI، بعد فحص الدعم وتأكيد منفصل لحماية المستخدم من فقدان المؤشر.
-- عشر لغات: الإنجليزية والعربية والفرنسية والألمانية والإيطالية والإسبانية والبرتغالية والروسية والصينية المبسطة واليابانية، مع دعم الاتجاه من اليمين لليسار في العربية، والوضعين الفاتح والداكن.
+The **About your device** page contains scrollable cards for:
 
-### أدوات التحكم والتخصيص الجديدة
+- Device identity, Windows version, BIOS and a masked serial number with a reveal button.
+- Warranty dates from a cached result, with an explicit Lenovo warranty-check button.
+- Platform and control availability, without guessing extra firmware features from a model name.
+- CPU, GPU driver details, RAM modules and motherboard.
+- Physical storage, local volumes and active display modes.
+- Battery capacity, health, cycle count and manufacture date when available.
+- Physical network adapters.
 
-- **الوضع الحراري:** قراءة الوضع الحالي عند بدء التشغيل دون تغييره، ثم التبديل بالنقر بين الهادئ والمتوازن والأداء. يتطلب وضع الأداء توصيل الطاقة. يحل الزر محل قفل Fn في التخطيط الافتراضي، مع بقاء قفل Fn متاحاً في الإعدادات.
-- **ترتيب الأزرار:** اختر **ترتيب (Reorder)** في الإعدادات، واسحب المقابض، ثم اختر **تم (Done)**. تتوقف مفاتيح الإظهار والإخفاء مؤقتاً أثناء الترتيب لتجنب التغييرات غير المقصودة. يُحفظ الترتيب باستخدام معالجة السحب داخل التطبيق بدلاً من السحب والإفلات الأصلي أثناء التشغيل بصلاحيات المسؤول.
-- **السمات ولون التطبيق:** اتبع سمة النظام أو اختر الوضع الفاتح أو الداكن؛ واختر أحد ستة ألوان جاهزة أو لوناً مخصصاً، بما في ذلك إدخال القيمة الست عشرية، أو استعد اللون الافتراضي. يدعم التطبيق اللون المخصص عند مرور المؤشر وفي مؤشر البطارية السليمة.
-- **تنظيم الإعدادات وصفحة حول:** اللغة والسمة واللون والأزرار والروابط والتشخيص، مع التحديثات في نهاية الصفحة. تعرض صفحة حول الإصدار وبيانات المطوّر والمساهمين ورابط **GitHub Repo Link** والتحقق اليدوي من التحديثات.
-- **التحديث من داخل التطبيق:** عند توفر إصدار أحدث، ينزّل التطبيق المثبّت المناسب بنفسه مع عرض التقدم، ويتحقق من حجمه ومجموع SHA-256، ولا يثبّت إلا بعد ضغطك «التثبيت الآن». الفحص التلقائي مفعّل افتراضياً بعد 45 ثانية من التشغيل ثم كل ست ساعات، مع فحص يدوي في الإعدادات وصفحة حول.
-- **سلوك اللوحة:** استعادة حركة الانزلاق والتلاشي عند الإظهار والإخفاء وخلفية Mica وانتقالات التلاشي والارتفاع بين الصفحات. يمنع إخفاء النافذة عبر DWM الإطارات السوداء عند إعادة الفتح من منطقة الإعلام؛ ويظل تغيير الحجم فورياً.
-- **تحسينات المثبّت:** اختصارات سطح المكتب وقائمة ابدأ، مع إغلاق النسخ العاملة من الشريط والتحقق من توقفها قبل استبدال الملفات أثناء الترقية.
+Unavailable hardware data is marked as such. Dedicated GPU memory is not inferred from WMI's unreliable `AdapterRAM` field.
 
-لا ترسل الأداة أوامر شحن أو لوحة لمس إلى موديل مختلف. تتعطل العناصر التي لا يمكن قراءة حالتها. لا توقف Lenovo Vantage ولا تغير خدمات النظام. قد تعيد خدمات Lenovo ضبط وضع الشحن؛ تعرض الأداة فشل التأكيد بدلاً من نجاح وهمي.
+</details>
 
-## التشغيل والبناء
-Windows x64 مع تعريفات Lenovo المتوافقة. نزّل أحدث إصدار من صفحة [Releases](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases). جميع الحزم مكتفية ذاتياً ولا تحتاج تثبيت .NET: اختر `installer-win-x64.exe` للتثبيت، أو `portable-win-x64.zip` للتشغيل دون تثبيت (فك الملف كاملاً ثم شغّل `FluentLegionToolbar.exe`؛ لا تنقل ملف exe وحده، لأن ملفات XAML والمكتبات المرافقة مطلوبة).
+<details>
+<summary><b>Appearance and behavior</b></summary>
 
+- Light, dark or system theme.
+- Configurable tile visibility.
+- Battery-details and warranty links can be hidden.
+- Closing the flyout hides it; **Close app** exits the tray process.
+- Optional elevated startup task for launching with Windows without a repeated UAC prompt.
+- Custom show/hide animation, respecting Windows' animation setting.
 
-زر الإغلاق يغلق التطبيق بالكامل. النقر بعيداً عن اللوحة يخفيها مع إبقاء رمز منطقة الإعلام. يفتح النقر الأيسر اللوحة أو يخفيها، وتوفر القائمة اليمنى: فتح، إعدادات الشريط، حول. زر «إنهاء البرنامج» داخل صفحة الإعدادات.
+</details>
 
+### New customization and controls
 
-## التحقق على الجهاز
-1. تأكد من وجود فأرة خارجية قبل تجربة قفل لوحة اللمس.
-2. قارن النسبة والشحن مع Windows، ووضع البطارية مع Vantage.
-3. جرّب وضع الحفاظ، ثم الشحن السريع، وتحقق أن الحالة المقروءة تتغير وأنهما لا يعملان معاً.
-4. جرّب كتم الميكروفون وتحقق في إعدادات الصوت.
-5. أرسل التشخيص الظاهر في تفاصيل البطارية إذا تعطلت أي وظيفة.
+- **Thermal mode:** read the current mode at startup without changing it, then click to cycle Quiet, Balanced and Performance. Performance requires AC power. The thermal tile replaces Fn Lock in the default layout; Fn Lock remains available in Settings.
+- **Button ordering:** choose **Reorder** in Settings, drag the handles, then choose **Done**. Visibility toggles are disabled while reordering to avoid accidental changes. The order is saved using in-app pointer handling rather than elevated native drag/drop.
+- **Themes and accent colors:** use the system, light or dark theme; choose from six accent presets, select a custom color (including hex input), or restore the default. Custom-accent hover and healthy-battery colors are supported.
+- **Organized Settings and About:** language, theme/accent, buttons, links and diagnostics, with Updates at the bottom. About shows the app version, developer/contributor credits, **GitHub Repo Link** and a manual update check.
+- **In-app updates:** when a newer release exists, the app downloads the matching installer itself with live progress, verifies its size and SHA-256 checksum, and installs only after you press "Install now". The download matches the current build's .NET package type, and the release page is one click away as a fallback. Automatic checks are enabled by default, 45 seconds after launch and every six hours after that; manual checks live in Settings and About.
+- **Tray icon that stays visible:** the tray glyph follows the Windows taskbar theme - dark on a light taskbar, white on a dark one - and switches the moment Windows changes mode.
+- **Flyout behavior:** restored slide/fade show and hide animation, Mica backdrop and page fade/rise transitions. DWM cloaking avoids blank black frames when reopening from the tray; window resizing remains instant.
+- **Installer improvements:** desktop and Start menu shortcuts, plus shutdown and verification of running toolbar instances before replacing files during upgrades.
 
-المطوّر: محمد النجار.
+## Compatibility
 
-[brought to you by Instinct](https://instinct.com)
+| Model | Status | Notes |
+| :--- | :--- | :--- |
+| **Legion 5 15ITH6H (82JH)** | **Verified** | Reference machine for live testing; support may vary with firmware and drivers. |
+| Other Legion models | Expected, unverified | Each control is checked separately; other models remain unverified. |
+| LOQ models | Expected, unverified | LOQ identity is recognized; firmware/control paths are not verified across the series. |
+| IdeaPad / Yoga / Slim / ThinkBook | Not supported by this project | Outside the supported device family and protocol coverage. Models with `ACPI\VPC2004` can try [lenovo-battery-tray](https://github.com/sahidhh/lenovo-battery-tray); Yoga support there is expected, unverified. |
+| ThinkPad | Not supported by this project | [lenovo-battery-tray](https://github.com/sahidhh/lenovo-battery-tray) also explicitly does not support ThinkPad.  |
 
-## الأجهزة المدعومة
-يستهدف التطبيق حواسيب Lenovo Legion وLOQ عموماً. يقرأ موديل الجهاز وقت التشغيل ويعرضه في العنوان. تُفعَّل أوامر العتاد فقط على أجهزة Lenovo التي يحتوي اسمها على Legion أو يرد نوع جهازها في جدول Legion في LenovoLegionToolkit (مرجع للدراسة فقط). تُفحص كل وظيفة على حدة وتُقرأ حالتها بعد التغيير، وتتعطل إن لم يوفرها الموديل. الجهاز الوحيد الذي جُرِّب حتى الآن هو Legion 5 15ITH6H.
+When reporting an issue, include your model, machine type, Windows version and the relevant error. Remove private identifiers from diagnostic logs before sharing them.
 
-## العلامات التجارية والتبعية
+## Installation
 
-أسماء Lenovo وLegion وLOQ وVantage، وشعار Legion المستخدم كأيقونة لهذا التطبيق ورمز لمنطقة الإعلام، علامات تجارية مملوكة لشركة Lenovo، وتُستخدم في هذا المشروع لغرض التعريف فقط، أي لتوضيح الأجهزة التي تعمل معها هذه الأداة. هذا المشروع مستقل، وهو غير تابع لشركة Lenovo ولا ترعاه ولا تعتمده بأي شكل. تنطبق رخصة MIT على كود هذا المشروع ونصوصه، ولا تمنح أي حق في العلامات التجارية المملوكة لشركة Lenovo.
+Download a package from [**Releases**](../../releases). All packages are self-contained: everything the app needs is bundled, so no .NET installation is required. File names start with `FluentVantageToolbar-v<version>-`.
 
-أسماء Microsoft وWindows وWinUI وFluent علامات تجارية لمجموعة شركات Microsoft.
+| Package | Best for | Notes |
+| :--- | :--- | :--- |
+| `installer-win-x64.exe` | Most users | Installs the app with desktop and Start menu shortcuts |
+| `portable-win-x64.zip` | Running without installation | Extract the entire ZIP and run **FluentLegionToolbar.exe** |
+| `full-offline-win-x64.zip` | Offline setups | The same installer, plus optional signed Microsoft runtime installers (not needed to run the app) |
 
-## المساهمون
-- محمد النجار: المطوّر.
-- app.instinct: مساهم في التطوير.
+Windows x64 and compatible Lenovo drivers are required. Portable packages must be fully extracted before running **FluentLegionToolbar.exe**; the executable name is retained for upgrade compatibility.
+
+After installation, open the tray icon to access the toolbar. Choose your language, theme and visible tiles in Settings. The installer also offers an optional elevated startup task.
+
+## Languages
+
+The interface offers English, Arabic, French, German, Italian, Spanish, Portuguese, Russian, Simplified Chinese and Japanese. Arabic uses right-to-left layout. Some newer device-detail text falls back to English where a translation is not yet available.
+
+## Privacy and hardware notes
+
+- Device inventory is read locally. The serial starts masked.
+- Clicking **Check warranty with Lenovo** sends the device's serial number and machine type to Lenovo. Opening the device page alone does not perform that network request.
+- Fn Lock starts ON in the UI by design. Startup does not write Fn Lock to the firmware.
+- Unsupported or unreadable controls remain unavailable.
+- Competing hardware-control tools may interfere with each other.
+
+## Credits
+
+LenovoLegionToolkit was used as a hardware-interface reference, not as copied implementation. Dashboard icons come from Microsoft's MIT-licensed [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons); see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+## Trademarks and affiliation
+
+Lenovo, Legion, LOQ and Vantage, and the Legion logo used as this app's icon and tray glyph, are trademarks and the property of Lenovo. They are used for identification only, to show which devices this project works with. Fluent Vantage Toolbar is an independent project and is not affiliated with, sponsored or endorsed by Lenovo. The MIT license covers this project's own code and text; it does not grant any rights in Lenovo's trademarks.
+
+Microsoft, Windows, WinUI and Fluent are trademarks of the Microsoft group of companies.
