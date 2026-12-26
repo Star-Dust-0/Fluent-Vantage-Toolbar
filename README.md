@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="app-icon.png" width="180" alt="Fluent Vantage Toolbar app icon">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app-icon.png">
+  <img src="app-icon-light.png" width="180" alt="Fluent Vantage Toolbar app icon">
+</picture>
 
 # Fluent Vantage Toolbar
 ### Battery status and quick controls for Legion and LOQ
@@ -16,8 +19,8 @@ A small Windows 11-style toolbar for Lenovo **Legion** and **LOQ** laptops.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="1-hero-light-8d5eba51.jpg" width="490" alt="Main flyout in light theme on the developer's Legion 5, showing battery status and quick settings tiles"></td>
-    <td align="center" width="50%"><img src="2-hero-dark-a551f007.jpg" width="490" alt="Main flyout in dark theme on the developer's Legion 5, showing battery status and quick settings tiles"></td>
+    <td align="center" width="50%"><img src="1-hero-light-8d5eba51.jpg" width="490" alt="Main flyout in light theme on a Legion 5 15ITH6H, showing battery status and quick settings tiles"></td>
+    <td align="center" width="50%"><img src="2-hero-dark-a551f007.jpg" width="490" alt="Main flyout in dark theme on a Legion 5 15ITH6H, showing battery status and quick settings tiles"></td>
   </tr>
 </table>
 
@@ -47,8 +50,6 @@ Independent project, not an official Lenovo product or a replacement for the ful
     <td align="center" width="50%"><img src="5-reorder-controls-79b5f67c.jpg" width="420" alt="Main-screen button list with toggles and the Reorder button"></td>
   </tr>
 </table>
-
-*Screenshots supplied by the developer from his Legion 5 15ITH6H.*
 
 ## Features
 
@@ -109,7 +110,7 @@ Unavailable hardware data is marked as such. Dedicated GPU memory is not inferre
 
 | Model | Status | Notes |
 | :--- | :--- | :--- |
-| **Legion 5 15ITH6H (82JH)** | **Verified on the developer's machine** | Reference machine for live testing; support may vary with firmware and drivers. |
+| **Legion 5 15ITH6H (82JH)** | **Verified** | Reference machine for live testing; support may vary with firmware and drivers. |
 | Other Legion models | Expected, unverified | Each control is checked separately; other models remain unverified. |
 | LOQ models | Expected, unverified | LOQ identity is recognized; firmware/control paths are not verified across the series. |
 | IdeaPad / Yoga / Slim / ThinkBook | Not supported by this project | Outside the supported device family and protocol coverage. Models with `ACPI\VPC2004` can try [lenovo-battery-tray](https://github.com/sahidhh/lenovo-battery-tray); Yoga support there is expected, unverified. |
