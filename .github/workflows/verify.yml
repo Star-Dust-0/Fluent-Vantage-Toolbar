@@ -1,5 +1,11 @@
 name: Verify private WinUI build
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - 'assets/**'
+      - '**.md'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

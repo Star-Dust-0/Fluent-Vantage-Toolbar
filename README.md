@@ -10,10 +10,11 @@
 **Battery status and quick controls for Legion and LOQ laptops, by the taskbar.**
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2011-blue)
-![Version](https://img.shields.io/badge/version-2.0.0-orange)
+![Version](https://img.shields.io/badge/version-2.1.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Website](https://img.shields.io/badge/website-star--dust--0.github.io-00A6A6)](https://star-dust-0.github.io/Fluent-Vantage-Toolbar/)
 
-[Download](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest) · [Features](#features) · [Screenshots](#screenshots) · [Install](#download-and-install) · [العربية](README.ar.md)
+[**Website**](https://star-dust-0.github.io/Fluent-Vantage-Toolbar/) · [Download](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest) · [Features](#features) · [Screenshots](#screenshots) · [Install](#download-and-install) · [العربية](README.ar.md)
 
 </div>
 
@@ -23,12 +24,16 @@ Fluent Vantage Toolbar is an independent replacement for the Lenovo Vantage Tool
 
 | Feature | What it does |
 | --- | --- |
-| **Battery at a glance** | Charge, health, design and full-charge capacity, cycle count and manufacture date. |
-| **Quick controls** | Tiles for the settings you change most, in the order you choose. |
-| **Device details** | CPU and GPU cards, device identity, Windows version, BIOS, and a serial number that stays masked until you reveal it. |
-| **Theme and accent** | Light and dark, with accent swatches and a custom colour. |
-| **Language** | English and Arabic, the Arabic layout mirrored right to left. |
-| **Settings and about** | Language, theme and accent, buttons, links, diagnostics, and updates at the bottom, with a manual update check. |
+| **Battery at a glance** | Charge, health, design and full-charge capacity, cycle count and manufacture date. The fill turns yellow at 20% and red at 5%. |
+| **Thermal modes** | Quiet, Balanced and Performance with the original Lenovo Vantage icons, switched through the same hardware paths Vantage uses. |
+| **Hardware hotkeys** | Native WMI watchers on the Lenovo game-zone and utility events, so Fn+Q, Fn+10 and Fn+Esc update the toolbar the moment you press them. |
+| **Quick controls** | Fn Lock, mic mute, conservation mode, rapid charge, touchpad lock, refresh rate and always-on USB, in the order you drag them. |
+| **Device details** | CPU and GPU cards, dedicated video memory read through DXGI, device identity, Windows version, BIOS, and a serial number that stays masked until you reveal it. |
+| **Tray menu** | A WinUI 3 `MenuFlyout` on the tray icon, placed on the right monitor and kept crisp across DPI and display changes. |
+| **Windows 11 notifications** | Update alerts arrive as native app notifications, with the in-app verified downloader behind them. |
+| **Theme and accent** | Light and dark, seven accent swatches and a custom colour, with the battery indicator keeping its own green. |
+| **Language** | Ten languages, with the Arabic layout mirrored right to left. |
+| **Zero idle cost** | The refresh timer runs only while the flyout is open, and reopening it skips a rebuild when nothing changed. |
 
 ## Screenshots
 
@@ -36,22 +41,29 @@ Fluent Vantage Toolbar is an independent replacement for the Lenovo Vantage Tool
 
 | Main flyout, light | Main flyout, dark |
 | --- | --- |
-| <img src="1-hero-light-8d5eba51.jpg" width="420"> | <img src="2-hero-dark-a551f007.jpg" width="420"> |
-| **Settings and accent** | **Battery details** |
-| <img src="3-settings-accent-76738e5d.jpg" width="360"> | <img src="6-battery-details-dbcb9a9e.jpg" width="360"> |
-| **Device details** | **Reordering the controls** |
-| <img src="4-device-details-d3809785.jpg" width="360"> | <img src="5-reorder-controls-79b5f67c.jpg" width="360"> |
+| <img src="assets/screenshots/flyout-light.webp" width="420" alt="Main flyout in the light theme with the battery bar and quick settings tiles"> | <img src="assets/screenshots/flyout-dark.webp" width="420" alt="Main flyout in the dark theme with the battery bar and quick settings tiles"> |
+| **Settings and accent** | **Device details** |
+| <img src="assets/screenshots/settings-accent.webp" width="360" alt="Toolbar settings showing language, theme, accent swatches and the buttons list"> | <img src="assets/screenshots/device-details.webp" width="360" alt="About your device page showing the device card and warranty"> |
+| **About and updates** | |
+| <img src="assets/screenshots/about.webp" width="360" alt="About page showing the version, credits and the manual update check"> | |
 
 </div>
 
 ## Download and install
 
-The current version is **2.0.0**. Download a package from the [releases page](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest). Every package is self-contained, so no .NET installation is needed, and file names start with `FluentVantageToolbar-v<version>-`.
+The current version is **2.1.0**. Download a package from the [releases page](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest). Every package is self-contained, so no .NET installation is needed, and file names start with `FluentVantageToolbar-v<version>-`.
+
+| Package | Use it when |
+| --- | --- |
+| `installer-win-x64.exe` | You want Start menu and desktop shortcuts, and the old build removed for you. |
+| `portable-win-x64.zip` | You want to unzip and run. Keep every file in the same folder. |
+| `full-offline-win-x64.zip` | The machine has no internet: it bundles the Microsoft runtimes. |
 
 ## Requirements
 
 - Windows 11 on a Lenovo Legion or LOQ laptop.
 - No runtime installation: everything the app needs is bundled.
+- Administrator rights for the hardware controls, granted once by the installer.
 
 ## Project structure
 
@@ -59,7 +71,9 @@ The current version is **2.0.0**. Download a package from the [releases page](ht
 Fluent-Vantage-Toolbar/
 ├── App.xaml, MainWindow.xaml     the WinUI 3 shell and the flyout
 ├── *.cs                          the hardware and settings services
-├── 1-hero-light-*.jpg … 6-battery-details-*.jpg   the screenshots above
+├── Hardware/                     device, display and Lenovo driver access
+├── assets/screenshots/           the screenshots above
+├── docs/                         the landing page published on GitHub Pages
 ├── app-icon.png, app-icon-light.png               the app icon
 ├── THIRD-PARTY-NOTICES.txt       third-party notices
 └── .dockur-test/                 the real Windows 11 VM test
@@ -67,7 +81,7 @@ Fluent-Vantage-Toolbar/
 
 ## Branches and releases
 
-`main` is the only branch, and every change lands on it. Releases are cut from `main` as self-contained packages published on the [releases page](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases), and the notes for each one live in `RELEASE_NOTES.md`, not in this file.
+`main` is the only branch, and every change lands on it. Releases are cut from `main` as self-contained packages published on the [releases page](https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases), and the notes for each one live in `CHANGELOG.md`, not in this file.
 
 ## Credits and license
 

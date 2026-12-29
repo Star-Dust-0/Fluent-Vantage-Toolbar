@@ -3,4 +3,6 @@ obj/
 out/
 *.png
 !legion-logo.png
+!app-icon.png
+!app-icon-light.png
 *.zip

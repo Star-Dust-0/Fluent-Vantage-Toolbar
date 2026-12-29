@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent Vantage Toolbar — battery and quick controls for Legion and LOQ</title>
+<meta name="description" content="Fluent Vantage Toolbar brings the Lenovo Vantage toolbar back to Windows 11 as a Fluent flyout: battery status, thermal modes, quick controls and verified updates for Lenovo Legion and LOQ laptops.">
+<meta name="author" content="Mohamed Elnaggar">
+<meta name="keywords" content="Lenovo Vantage toolbar, Fluent Vantage Toolbar, Legion, LOQ, Windows 11, WinUI 3, battery, thermal mode, Fn+Q">
+<link rel="canonical" href="https://star-dust-0.github.io/Fluent-Vantage-Toolbar/">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fluent Vantage Toolbar">
+<meta property="og:title" content="Fluent Vantage Toolbar — battery and quick controls for Legion and LOQ">
+<meta property="og:description" content="An independent, open-source replacement for the Lenovo Vantage toolbar, built with WinUI 3 for Windows 11.">
+<meta property="og:url" content="https://star-dust-0.github.io/Fluent-Vantage-Toolbar/">
+<meta property="og:image" content="https://star-dust-0.github.io/Fluent-Vantage-Toolbar/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Fluent Vantage Toolbar flyout above a Windows 11 taskbar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fluent Vantage Toolbar — battery and quick controls for Legion and LOQ">
+<meta name="twitter:description" content="An independent, open-source replacement for the Lenovo Vantage toolbar, built with WinUI 3 for Windows 11.">
+<meta name="twitter:image" content="https://star-dust-0.github.io/Fluent-Vantage-Toolbar/assets/og.jpg">
+
+<link rel="icon" href="assets/app.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/app-icon.png">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Fluent Vantage Toolbar",
+  "operatingSystem": "Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "softwareVersion": "2.1.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://star-dust-0.github.io/Fluent-Vantage-Toolbar/",
+  "downloadUrl": "https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest",
+  "codeRepository": "https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar",
+  "author": { "@type": "Person", "name": "Mohamed Elnaggar" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body>
+<div class="mica" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Fluent Vantage Toolbar">
+      <img class="brand-icon icon-light" src="assets/app-icon-light.png" width="28" height="28" alt="">
+      <img class="brand-icon icon-dark" src="assets/app-icon.png" width="28" height="28" alt="">
+      <span class="brand-text">Fluent Vantage Toolbar</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#preview" data-i18n="nav.preview">Preview</a>
+      <a href="#built" data-i18n="nav.built">How it works</a>
+      <a href="#gallery" data-i18n="nav.gallery">Screenshots</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+    </nav>
+    <div class="tools">
+      <div class="accent-wrap">
+        <button class="icon-btn" id="accentBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Accent colour" title="Accent colour">
+          <span class="accent-dot"></span>
+        </button>
+        <div class="accent-panel" id="accentPanel" role="group" aria-label="Accent colour">
+          <span class="accent-swatch" data-accent-value="teal"    style="--sw:#00A6A6" title="#00A6A6"></span>
+          <span class="accent-swatch" data-accent-value="blue"    style="--sw:#0078D4" title="#0078D4"></span>
+          <span class="accent-swatch" data-accent-value="mint"    style="--sw:#9CDA9B" title="#9CDA9B"></span>
+          <span class="accent-swatch" data-accent-value="violet"  style="--sw:#744DA9" title="#744DA9"></span>
+          <span class="accent-swatch" data-accent-value="orange"  style="--sw:#D83B01" title="#D83B01"></span>
+          <span class="accent-swatch" data-accent-value="magenta" style="--sw:#C239B3" title="#C239B3"></span>
+          <span class="accent-swatch" data-accent-value="green"   style="--sw:#107C10" title="#107C10"></span>
+        </div>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/></svg>
+      </button>
+      <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Switch language" title="Switch language">
+        <span id="langLabel">العربية</span>
+      </button>
+      <a class="btn btn-ghost gh" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="gh-mark"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        <span data-i18n="nav.github">GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="pill reveal">
+        <span class="pill-dot"></span>
+        <span data-i18n="hero.pill">v2.1.0 · Windows 11 · Legion &amp; LOQ</span>
+      </span>
+      <h1 class="reveal" data-i18n="hero.title">Battery and quick controls, back by the taskbar.</h1>
+      <p class="lede reveal" data-i18n="hero.lede">Fluent Vantage Toolbar brings the Lenovo Vantage toolbar back as a native Fluent flyout: battery health, thermal modes and the switches you use every day, one click from the tray.</p>
+      <div class="cta reveal">
+        <a class="btn btn-primary" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>
+          <span data-i18n="hero.cta.download">Download for Windows</span>
+        </a>
+        <a class="btn btn-secondary" href="#features" data-i18n="hero.cta.features">See features</a>
+        <a class="btn btn-ghost" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar" target="_blank" rel="noopener" data-i18n="hero.cta.github">View source</a>
+      </div>
+      <ul class="stats reveal">
+        <li><b data-i18n="stat.languages.value">10</b><span data-i18n="stat.languages">languages</span></li>
+        <li><b data-i18n="stat.packages.value">3</b><span data-i18n="stat.packages">packages</span></li>
+        <li><b data-i18n="stat.license.value">MIT</b><span data-i18n="stat.license">licence</span></li>
+        <li><b data-i18n="stat.runtime.value">None</b><span data-i18n="stat.runtime">runtime to install</span></li>
+      </ul>
+    </div>
+
+    <div class="hero-visual reveal" id="heroVisual">
+      <div class="scene">
+        <div class="scene-glow" aria-hidden="true"></div>
+        <div class="desktop" aria-hidden="true">
+          <span class="desktop-dot d1"></span>
+          <span class="desktop-dot d2"></span>
+          <span class="desktop-dot d3"></span>
+        </div>
+        <div class="flyout" id="flyout3d">
+          <img class="shot shot-light" src="assets/screenshots/flyout-light.webp" width="656" height="581" alt="The Fluent Vantage Toolbar flyout in the light theme, showing battery charge and quick settings tiles">
+          <img class="shot shot-dark" src="assets/screenshots/flyout-dark.webp" width="657" height="586" alt="The Fluent Vantage Toolbar flyout in the dark theme, showing battery charge and quick settings tiles">
+        </div>
+        <div class="taskbar" aria-hidden="true">
+          <span class="tb-item tb-start"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></span>
+          <span class="tb-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+          <span class="tb-item"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="12" height="14" rx="2"/><rect x="17" y="8" width="4" height="8" rx="1"/></svg></span>
+          <span class="tb-item tb-app is-active"><img class="icon-light" src="assets/app-icon-light.png" alt=""><img class="icon-dark" src="assets/app-icon.png" alt=""></span>
+          <span class="tb-item"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg></span>
+          <span class="tb-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M4 12h16M12 3.5c4.5 4.5 4.5 12.5 0 17-4.5-4.5-4.5-12.5 0-17Z"/></svg></span>
+          <span class="tb-clock">21:34</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <h2 data-i18n="features.title">Everything the toolbar did, in the Windows 11 design language</h2>
+      <p data-i18n="features.lede">Mica surfaces, Fluent icons, and the same hardware paths Lenovo Vantage uses, without a single extra service.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><path d="M6 11v2M9 11v2M12 11v2"/></svg></span>
+        <h3 data-i18n="feat.battery.title">Battery at a glance</h3>
+        <p data-i18n="feat.battery.body">Charge, health, design and full-charge capacity, cycle count and manufacture date. The fill turns yellow at 20% and red at 5%.</p>
+      </article>
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17"/><path d="M12 8v8"/></svg></span>
+        <h3 data-i18n="feat.thermal.title">Thermal modes</h3>
+        <p data-i18n="feat.thermal.body">Quiet, Balanced and Performance with the original Vantage icons. Fn+Q, Fn+F10 and Fn+Esc update the toolbar the moment you press them.</p>
+      </article>
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="4" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
+        <h3 data-i18n="feat.controls.title">Quick controls</h3>
+        <p data-i18n="feat.controls.body">Fn Lock, mic mute, conservation mode, rapid charge, touchpad lock, refresh rate and always-on USB, in the order you drag them.</p>
+      </article>
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h4"/></svg></span>
+        <h3 data-i18n="feat.tray.title">A tray menu that belongs</h3>
+        <p data-i18n="feat.tray.body">A WinUI 3 MenuFlyout on the tray icon, placed on the right monitor and kept crisp across DPI and display changes.</p>
+      </article>
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3 data-i18n="feat.updates.title">Updates you can verify</h3>
+        <p data-i18n="feat.updates.body">The app downloads the installer itself, checks its SHA-256 against the release, and raises a Windows 11 notification before anything installs.</p>
+      </article>
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 15.5 8 10l3.5 3.5L21 4"/><path d="M3 20h18"/></svg></span>
+        <h3 data-i18n="feat.idle.title">Zero idle cost</h3>
+        <p data-i18n="feat.idle.body">The refresh timer runs only while the flyout is open, and reopening it skips a rebuild when nothing changed.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Interactive preview -->
+  <section class="section preview-section" id="preview">
+    <div class="section-head reveal">
+      <h2 data-i18n="preview.title">Try the flyout</h2>
+      <p data-i18n="preview.lede">Drag the charge, switch the thermal mode, flip the quick settings. This is a live copy of the flyout, not a picture.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="demo-card reveal" id="demo">
+        <div class="demo-head">
+          <span class="demo-title" data-i18n="demo.device">My Legion 5 15ITH6H</span>
+          <span class="demo-actions">
+            <span class="demo-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.2-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3H9.7l-.3 2.3A7.7 7.7 0 0 0 6.8 6.8l-2-.8-1.9 3.3 1.7 1.2a7.6 7.6 0 0 0 0 3l-1.7 1.2 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.3h4.6l.3-2.3a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3-1.7-1.2Z"/></svg></span>
+            <span class="demo-icon"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+          </span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-label" data-i18n="demo.battery">My battery</span>
+          <span class="demo-link" data-i18n="demo.batteryDetails">Battery details</span>
+        </div>
+        <div class="battery" id="battery" data-level="59">
+          <div class="battery-fill" id="batteryFill"></div>
+          <span class="battery-text bt-dark">
+            <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6l1-9Z"/></svg>
+            <span id="batteryTextDark">59%</span>
+          </span>
+          <span class="battery-text bt-light">
+            <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6l1-9Z"/></svg>
+            <span id="batteryTextLight">59%</span>
+          </span>
+        </div>
+        <div class="battery-status" id="batteryStatus" data-i18n="demo.plugged">Plugged in, not charging</div>
+        <input class="charge-slider" id="chargeSlider" type="range" min="0" max="100" value="59" aria-label="Battery charge" aria-describedby="batteryStatus">
+        <div class="demo-row second">
+          <span class="demo-label" data-i18n="demo.quick">Quick settings</span>
+          <span class="demo-link" data-i18n="demo.about">About your device</span>
+        </div>
+        <div class="tiles">
+          <button class="tile" id="thermalTile" type="button" data-mode="quiet" aria-label="Thermal mode">
+            <span class="tile-circle">
+              <svg class="mode-icon mode-quiet" viewBox="0 0 32 32" aria-hidden="true"><path d="M7.4 23a10 10 0 1 1 17.2 0"/><path d="M16 21.5 10.8 14"/><circle cx="16" cy="21.5" r="1.9"/></svg>
+              <svg class="mode-icon mode-balanced" viewBox="0 0 32 32" aria-hidden="true"><path d="M7.4 23a10 10 0 1 1 17.2 0"/><path d="M16 21.5V11.5"/><circle cx="16" cy="21.5" r="1.9"/></svg>
+              <svg class="mode-icon mode-performance" viewBox="0 0 32 32" aria-hidden="true"><path d="M7.4 23a10 10 0 1 1 17.2 0"/><path d="M16 21.5 21.2 14"/><circle cx="16" cy="21.5" r="1.9"/></svg>
+            </span>
+            <span class="tile-label" id="thermalLabel">Quiet</span>
+          </button>
+          <button class="tile" type="button" data-toggle="mic" aria-pressed="true">
+            <span class="tile-circle"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="strike" d="M4 4l16 16"/></svg></span>
+            <span class="tile-label" data-i18n="tile.mic">Mute mic</span>
+          </button>
+          <button class="tile" type="button" data-toggle="conserve" aria-pressed="true">
+            <span class="tile-circle"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><path d="M7 10.5a2 2 0 0 1 0 3"/></svg></span>
+            <span class="tile-label" data-i18n="tile.conserve">Conserve mode</span>
+          </button>
+          <button class="tile" type="button" data-toggle="rapid" aria-pressed="false">
+            <span class="tile-circle"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-11h-6l1-9Z"/></svg></span>
+            <span class="tile-label" data-i18n="tile.rapid">Rapid charging</span>
+          </button>
+          <button class="tile" type="button" data-toggle="touchpad" aria-pressed="true">
+            <span class="tile-circle"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M12 13v6.5"/></svg></span>
+            <span class="tile-label" data-i18n="tile.touchpad">Touchpad</span>
+          </button>
+        </div>
+        <div class="demo-row last">
+          <span class="demo-link" data-i18n="demo.warranty">Warranty options</span>
+        </div>
+      </div>
+
+      <div class="preview-notes reveal">
+        <h3 data-i18n="preview.notes.title">What you are looking at</h3>
+        <ul class="ticks">
+          <li data-i18n="preview.notes.1">The battery fill changes colour with the charge: green above 20%, yellow at 20% and below, red at 5% and below.</li>
+          <li data-i18n="preview.notes.2">The thermal tile cycles Quiet, Balanced and Performance. It reads the mode on launch and never changes it on its own.</li>
+          <li data-i18n="preview.notes.3">Every quick control reads its real state from the hardware and confirms the change before the tile moves.</li>
+          <li data-i18n="preview.notes.4">Tiles you never use can be hidden or reordered from Settings, and the layout is saved.</li>
+        </ul>
+        <p class="fine" data-i18n="preview.notes.fine">The preview runs in your browser. It does not touch your laptop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" id="built">
+    <div class="section-head reveal">
+      <h2 data-i18n="built.title">Built on Windows, not around it</h2>
+      <p data-i18n="built.lede">No background service, no driver, no Lenovo software required. Four things do the work.</p>
+    </div>
+    <div class="cards built">
+      <article class="card reveal">
+        <div class="diagram">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Zero-idle background">
+            <rect x="18" y="26" width="44" height="44" rx="8" class="d-stroke"/>
+            <path d="M28 20v6M40 20v6M52 20v6M28 70v6M40 70v6M52 70v6M12 36h6M12 48h6M12 60h6M62 36h6M62 48h6M62 60h6" class="d-stroke"/>
+            <path d="M34 42h12M34 48h8M34 54h12" class="d-accent"/>
+            <path d="M78 48h14" class="d-stroke" stroke-dasharray="3 4"/>
+            <rect x="98" y="30" width="46" height="36" rx="6" class="d-stroke"/>
+            <path d="M104 48h6l4-8 5 16 4-8h9" class="d-accent"/>
+            <text x="98" y="24" class="d-text">idle</text>
+            <text x="18" y="88" class="d-text">flyout closed</text>
+          </svg>
+        </div>
+        <h3 data-i18n="built.idle.title">Zero-idle background</h3>
+        <p data-i18n="built.idle.body">Nothing polls while the flyout is shut. Hardware events wake the UI, not a timer.</p>
+      </article>
+      <article class="card reveal">
+        <div class="diagram">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Lenovo WMI hotkeys">
+            <rect x="10" y="34" width="34" height="30" rx="6" class="d-stroke"/>
+            <text x="21" y="55" class="d-text strong">Fn</text>
+            <path d="M50 49h8" class="d-stroke"/>
+            <rect x="60" y="34" width="34" height="30" rx="6" class="d-stroke"/>
+            <text x="72" y="55" class="d-text strong">Q</text>
+            <path d="M100 49h10" class="d-stroke" stroke-dasharray="3 4"/>
+            <rect x="112" y="30" width="38" height="38" rx="8" class="d-accent-stroke"/>
+            <path d="M124 42v8l6 6 6-6v-8" class="d-accent"/>
+            <text x="112" y="24" class="d-text">WMI</text>
+          </svg>
+        </div>
+        <h3 data-i18n="built.wmi.title">Lenovo WMI events</h3>
+        <p data-i18n="built.wmi.body">Native watchers on the Lenovo game-zone and utility events, so Fn+Q, Fn+F10 and Fn+Esc move the tiles instantly.</p>
+      </article>
+      <article class="card reveal">
+        <div class="diagram">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Win32 CCD and DXGI VRAM">
+            <rect x="12" y="24" width="66" height="42" rx="6" class="d-stroke"/>
+            <rect x="18" y="30" width="54" height="30" rx="3" class="d-accent-fill"/>
+            <path d="M45 66v8M30 78h30" class="d-stroke"/>
+            <rect x="94" y="34" width="42" height="30" rx="6" class="d-stroke"/>
+            <path d="M100 42h30M100 50h22M100 58h16" class="d-accent"/>
+            <text x="94" y="24" class="d-text">VRAM</text>
+          </svg>
+        </div>
+        <h3 data-i18n="built.gpu.title">CCD and DXGI readings</h3>
+        <p data-i18n="built.gpu.body">Display modes come from Win32 CCD, and dedicated video memory from DXGI, so the numbers match Task Manager.</p>
+      </article>
+      <article class="card reveal">
+        <div class="diagram">
+          <svg viewBox="0 0 160 96" role="img" aria-label="SHA-256 verified updater">
+            <path d="M46 14 24 22v22c0 16 10.6 28.4 22 32 11.4-3.6 22-16 22-32V22L46 14Z" class="d-stroke"/>
+            <path d="m37 48 7 7 12-14" class="d-accent" stroke-width="3"/>
+            <path d="M84 34h58M84 46h44M84 58h52M84 70h34" class="d-stroke" stroke-dasharray="4 4"/>
+            <text x="84" y="24" class="d-text">sha-256</text>
+          </svg>
+        </div>
+        <h3 data-i18n="built.update.title">Verified updater</h3>
+        <p data-i18n="built.update.body">Downloads only from GitHub release hosts, refuses a package without a checksum, and waits for your confirmation.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="gallery">
+    <div class="section-head reveal">
+      <h2 data-i18n="gallery.title">Screenshots</h2>
+      <p data-i18n="gallery.lede">The flyout in both themes, the settings page with its accents, device details and about.</p>
+    </div>
+
+    <div class="compare reveal">
+      <div class="compare-stage" id="compareStage">
+        <img class="compare-img compare-dark" src="assets/screenshots/flyout-dark.webp" width="657" height="586" alt="The flyout in the dark theme">
+        <div class="compare-top" id="compareTop">
+          <img class="compare-img" src="assets/screenshots/flyout-light.webp" width="656" height="581" alt="The flyout in the light theme">
+        </div>
+        <div class="compare-handle" id="compareHandle" aria-hidden="true"><span></span></div>
+        <span class="compare-tag tag-light" data-i18n="gallery.compare">Light</span>
+        <span class="compare-tag tag-dark" data-i18n="gallery.compareDark">Dark</span>
+      </div>
+      <label class="compare-control">
+        <span data-i18n="gallery.compare">Light</span>
+        <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Compare light and dark">
+        <span data-i18n="gallery.compareDark">Dark</span>
+      </label>
+    </div>
+
+    <div class="gallery-grid">
+      <button class="shot-card reveal" type="button" data-src="assets/screenshots/flyout-light.webp" data-caption-key="gallery.cap.light">
+        <img src="assets/screenshots/flyout-light.webp" width="656" height="581" loading="lazy" alt="Main flyout in the light theme with the battery bar and quick settings">
+        <span data-i18n="gallery.cap.light">Main flyout, light</span>
+      </button>
+      <button class="shot-card reveal" type="button" data-src="assets/screenshots/flyout-dark.webp" data-caption-key="gallery.cap.dark">
+        <img src="assets/screenshots/flyout-dark.webp" width="657" height="586" loading="lazy" alt="Main flyout in the dark theme with the battery bar and quick settings">
+        <span data-i18n="gallery.cap.dark">Main flyout, dark</span>
+      </button>
+      <button class="shot-card reveal" type="button" data-src="assets/screenshots/settings-accent.webp" data-caption-key="gallery.cap.settings">
+        <img src="assets/screenshots/settings-accent.webp" width="661" height="755" loading="lazy" alt="Settings page with language, theme and accent colour swatches">
+        <span data-i18n="gallery.cap.settings">Settings and accent</span>
+      </button>
+      <button class="shot-card reveal" type="button" data-src="assets/screenshots/device-details.webp" data-caption-key="gallery.cap.device">
+        <img src="assets/screenshots/device-details.webp" width="661" height="762" loading="lazy" alt="About your device page showing the device card and warranty">
+        <span data-i18n="gallery.cap.device">Device details</span>
+      </button>
+      <button class="shot-card reveal" type="button" data-src="assets/screenshots/about.webp" data-caption-key="gallery.cap.about">
+        <img src="assets/screenshots/about.webp" width="660" height="762" loading="lazy" alt="About page showing the version, credits and the update check">
+        <span data-i18n="gallery.cap.about">About and updates</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="section download-section" id="download">
+    <div class="download-card reveal">
+      <div class="download-head">
+        <div>
+          <h2 data-i18n="download.title">Download</h2>
+          <p id="downloadLede" data-i18n="download.lede">Every package is self-contained, so no .NET installation is needed. Pick the one that matches how you want to install.</p>
+        </div>
+        <span class="version-chip" id="versionChip">v2.1.0</span>
+      </div>
+
+      <div class="packages" id="packages">
+        <a class="package" id="pkg-installer" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest">
+          <span class="package-icon"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9.5 12 13.5l4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+          <span class="package-body">
+            <b data-i18n="pkg.installer">Installer</b>
+            <span class="package-note" data-i18n="pkg.installer.note">Adds Start menu and desktop shortcuts, and removes the old build.</span>
+          </span>
+          <span class="package-size" id="size-installer">66.5 MB</span>
+        </a>
+        <a class="package" id="pkg-portable" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest">
+          <span class="package-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8 7V5h8v2"/><path d="M3 13h18"/></svg></span>
+          <span class="package-body">
+            <b data-i18n="pkg.portable">Portable</b>
+            <span class="package-note" data-i18n="pkg.portable.note">Unzip and run. Keep every file in the same folder.</span>
+          </span>
+          <span class="package-size" id="size-portable">98.4 MB</span>
+        </a>
+        <a class="package" id="pkg-offline" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest">
+          <span class="package-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c4 4.5 4 12.5 0 17-4-4.5-4-12.5 0-17Z"/></svg></span>
+          <span class="package-body">
+            <b data-i18n="pkg.offline">Full offline</b>
+            <span class="package-note" data-i18n="pkg.offline.note">Includes the Microsoft runtimes, for a machine with no internet.</span>
+          </span>
+          <span class="package-size" id="size-offline">268.6 MB</span>
+        </a>
+      </div>
+
+      <div class="download-foot">
+        <span class="muted" id="downloadMeta" data-i18n="download.meta">Windows 11 x64 · Lenovo Legion or LOQ · MIT licence</span>
+        <a class="btn btn-secondary" href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases/latest" target="_blank" rel="noopener" data-i18n="download.all">All releases</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Requirements -->
+  <section class="section" id="requirements">
+    <div class="req-grid">
+      <div class="card reveal">
+        <h3 data-i18n="req.title">Requirements</h3>
+        <ul class="ticks">
+          <li data-i18n="req.1">Windows 11 on a Lenovo Legion or LOQ laptop.</li>
+          <li data-i18n="req.2">No runtime to install: everything the app needs is bundled.</li>
+          <li data-i18n="req.3">Administrator rights for the hardware controls, granted once by the installer.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3 data-i18n="req.indep.title">Independent by design</h3>
+        <p data-i18n="req.indep.body">The toolbar does not stop Lenovo services and does not change Windows settings behind your back. Controls that the machine cannot confirm stay disabled instead of pretending to work.</p>
+      </div>
+      <div class="card reveal">
+        <h3 data-i18n="req.langs.title">Ten languages</h3>
+        <p data-i18n="req.langs.body">English, Arabic, French, German, Italian, Spanish, Portuguese, Russian, Simplified Chinese and Japanese, with the Arabic layout mirrored right to left.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img class="icon-light" src="assets/app-icon-light.png" width="32" height="32" alt="">
+      <img class="icon-dark" src="assets/app-icon.png" width="32" height="32" alt="">
+      <div>
+        <b>Fluent Vantage Toolbar</b>
+        <span class="muted" data-i18n="footer.tagline">Battery and quick controls for Legion and LOQ laptops.</span>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Links">
+      <a href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar" target="_blank" rel="noopener" data-i18n="footer.repo">GitHub repository</a>
+      <a href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/releases" target="_blank" rel="noopener" data-i18n="footer.releases">Releases</a>
+      <a href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="footer.changelog">Changelog</a>
+      <a href="https://github.com/Star-Dust-0/Fluent-Vantage-Toolbar/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license">MIT licence</a>
+    </nav>
+    <p class="trademark" data-i18n="footer.trademark">Lenovo, Legion, LOQ and Vantage, and the Legion logo used as the app icon, are trademarks of Lenovo, used only to show which devices this project works with. This project is independent and is not affiliated with, sponsored or endorsed by Lenovo.</p>
+    <p class="credit">
+      <span data-i18n="footer.credit">brought to you by</span>
+      <a href="https://instinct.com" target="_blank" rel="noopener">Instinct</a>
+    </p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot" hidden>
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+  <figure class="lb-figure">
+    <img id="lbImage" alt="">
+    <figcaption id="lbCaption"></figcaption>
+  </figure>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
