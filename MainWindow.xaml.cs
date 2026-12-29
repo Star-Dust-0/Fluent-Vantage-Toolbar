@@ -29,6 +29,7 @@ public sealed partial class MainWindow : Window
     DeviceState? current;
     DeviceDashboardWindow? dashboard;
     TrayMenuWindow? contextMenu;
+    ContentDialog? activeDialog;
     BatteryDetails? batteryDetails;
     WarrantyResult? warranty;
     string? warrantyError;
@@ -44,13 +45,14 @@ public sealed partial class MainWindow : Window
     UpdateToast? updateToast;
     readonly CancellationTokenSource updateLifetime = new();
     EventWaitHandle? showSignal, exitSignal;
-    int pendingEventRefresh;
+    int pendingEventRefresh, pendingResumeRefresh;
     bool flyoutVisible, showingFlyout, reorderMode, reordering;
     ListView? reorderList;
     int reorderPresses, reorderMoves, reorderReleases;
     string reorderTrace = "";
     int animationGeneration;
     string view = "main";
+    string? renderedSignature;
     DateTime lastHidden = DateTime.MinValue;
     TextBlock? percentText, chargeText, statusText, percentTextDark;
     FontIcon? plugIconDark;
@@ -92,6 +94,7 @@ public sealed partial class MainWindow : Window
         SetWindowLongPtr(hwnd, -16, new IntPtr(windowStyle));
         SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
         uint noBorder = 0xFFFFFFFE; DwmSetWindowAttribute(hwnd, 34, ref noBorder, 4);
+        uint roundCorners = 2; DwmSetWindowAttribute(hwnd, 33, ref roundCorners, 4); // DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND
         HideFromTaskbar();
         double scale = GetDpiForWindow(hwnd) / 96d;
         AppWindow.ResizeClient(new SizeInt32((int)(520 * scale), (int)(520 * scale)));
@@ -107,18 +110,36 @@ public sealed partial class MainWindow : Window
         Root.Children.Add(canvas);
         // Paint the entire borderless client, including pixels allocated by resizing.
         Root.Background = TransparentBrush;
+        Root.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Escape && !preview && !dialogOpen)
+            {
+                e.Handled = true;
+                if (view != "main") Navigate("main");
+                else HideFlyout();
+            }
+        };
         ApplyTheme();
 
         tray = new TrayIcon(hwnd, TrayIconPath(), TrayItems(), () => ShowFlyout(null, true), OnTrayMenu, OpenTrayContext);
         tray.IsDark = () => Dark;
-        tray.OnSystemThemeChanged = () => DispatcherQueue.TryEnqueue(() => tray.SetIcon(TrayIconPath()));
+        tray.OnSystemThemeChanged = () => DispatcherQueue.TryEnqueue(() => { if (!exiting) tray.SetIcon(TrayIconPath()); });
         tray.OnPowerStatusChanged = RequestEventRefresh;
+        tray.OnDisplayChanged = RequestEventRefresh;
+        tray.OnSystemResumed = RequestResumeRefresh;
+        tray.OnDpiChanged = () => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (exiting) return;
+            tray.SetIcon(TrayIconPath());
+            if (flyoutVisible) ResizeForContent();
+        });
         tray.NativeTip = true; tray.SetTip("Fluent Vantage Toolbar");
 
         AppWindow.Closing += (_, e) => { if (!exiting && !preview) { e.Cancel = true; HideFlyout(); } };
         Closed += (_, _) =>
         {
             updateLifetime.Cancel();
+            CloseActiveDialog();
             try { updateToast?.Close(); } catch { }
             contextMenu?.Close();
             timer.Stop();
@@ -129,7 +150,11 @@ public sealed partial class MainWindow : Window
             UnregisterAppNotifications();
         };
         Activated += (_, e) => { if (e.WindowActivationState == WindowActivationState.Deactivated && !preview && !dialogOpen && !pageNavigating && !showingFlyout && !reordering) HideFlyout(); };
-        Root.ActualThemeChanged += (_, _) => { if (!preview) Render(); };
+        Root.ActualThemeChanged += (_, _) =>
+        {
+            SyncDwmTheme();
+            if (!preview) Render();
+        };
         timer.Tick += async (_, _) => { if (flyoutVisible && view == "main") await Refresh(); };
         Root.SizeChanged += (_, _) => DiagnosticLog.Write($"Layout dpi={GetDpiForWindow(hwnd)} outer={AppWindow.Size.Width}x{AppWindow.Size.Height} client={AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height} root={Root.ActualWidth}x{Root.ActualHeight} canvas={canvas.ActualWidth}x{canvas.ActualHeight}");
         Root.Loaded += async (_, _) => { if (preview) { await Capture(); } };
@@ -139,7 +164,6 @@ public sealed partial class MainWindow : Window
         {
             device.StateChanged += RequestEventRefresh;
             device.StartMonitoring();
-            timer.Start();
             _ = EnsureTrayReadyAsync(updateLifetime.Token);
             _ = AutomaticUpdatesAsync(updateLifetime.Token);
             _ = Refresh();
@@ -147,6 +171,43 @@ public sealed partial class MainWindow : Window
             ListenForExitRequests();
             AppWindow.Show(false);
         }
+    }
+
+    void SyncTimer()
+    {
+        if (preview || exiting) { timer.Stop(); return; }
+        if (flyoutVisible && view == "main") { if (!timer.IsEnabled) timer.Start(); }
+        else { if (timer.IsEnabled) timer.Stop(); }
+    }
+
+    void SyncDwmTheme()
+    {
+        try
+        {
+            uint dark = Dark ? 1u : 0u;
+            DwmSetWindowAttribute(hwnd, 20, ref dark, 4); // DWMWA_USE_IMMERSIVE_DARK_MODE
+        }
+        catch { }
+    }
+
+    async Task<ContentDialogResult> ShowDialogSafeAsync(ContentDialog dialog)
+    {
+        if (exiting || activeDialog != null || Root.XamlRoot == null) return ContentDialogResult.None;
+        dialog.XamlRoot = Root.XamlRoot;
+        dialogOpen = true;
+        activeDialog = dialog;
+        try { return await dialog.ShowAsync(); }
+        catch (Exception ex) { DiagnosticLog.Write("Dialog failed: " + ex.Message); return ContentDialogResult.None; }
+        finally { if (ReferenceEquals(activeDialog, dialog)) activeDialog = null; dialogOpen = false; }
+    }
+
+    void CloseActiveDialog()
+    {
+        var d = activeDialog;
+        if (d == null) return;
+        activeDialog = null;
+        dialogOpen = false;
+        try { d.Hide(); } catch { }
     }
 
     async Task EnsureTrayReadyAsync(CancellationToken token)
@@ -178,6 +239,26 @@ public sealed partial class MainWindow : Window
         });
     }
 
+    void RequestResumeRefresh()
+    {
+        if (preview || exiting) return;
+        if (Interlocked.Exchange(ref pendingResumeRefresh, 1) == 1) return;
+        DispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                // Allow EnergyDrv and WMI providers a brief moment to settle after Modern Standby / Sleep resume.
+                await Task.Delay(1500);
+                Interlocked.Exchange(ref pendingResumeRefresh, 0);
+                if (!exiting) await Refresh();
+            }
+            catch { Interlocked.Exchange(ref pendingResumeRefresh, 0); }
+        });
+    }
+
+    string CurrentRenderSignature() =>
+        $"{view}|{settings.Language}|{settings.Theme}|{settings.AccentColor}|{string.Join(",", settings.TileOrder)}|{string.Join(",", settings.HiddenTiles)}|{settings.ShowWarranty}|{settings.ShowBatteryDetails}|{Dark}|{Hardware.DeviceInfo.Name}";
+
     // ---- window behaviour ----
     void HideFromTaskbar()
     {
@@ -205,6 +286,7 @@ public sealed partial class MainWindow : Window
         Root.Background = TransparentBrush;
         Root.RequestedTheme = settings.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
         Root.FlowDirection = L.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        SyncDwmTheme();
     }
 
     static Windows.UI.Color? ParseAccent(string? hex)
@@ -259,7 +341,7 @@ public sealed partial class MainWindow : Window
     Button IconButton(string glyph, string tip, Action click)
     {
         var icon = Glyph(glyph, 18); icon.MirroredWhenRightToLeft = glyph == "\uE72B";
-        var button = new Button { Content = icon, Width = 36, Height = 36, Padding = new Thickness(0), Background = TransparentBrush, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center };
+        var button = new Button { Content = icon, Width = 36, Height = 36, Padding = new Thickness(0), Background = TransparentBrush, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center, UseSystemFocusVisuals = true };
         ToolTipService.SetToolTip(button, tip);
         button.Click += (_, _) => click();
         return button;
@@ -298,9 +380,13 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(close, 3); titleBar.Children.Add(close);
         titleBar.Margin = new Thickness(0);
 
+        // Detach cached icons before discarding old tile buttons so WinUI 3 never hits duplicate-parent errors.
+        foreach (var oldButton in tileButtons.Values) oldButton.Content = null;
         tileButtons.Clear(); updateButtons.Clear(); installButtons.Clear(); updateResults.Clear(); updateLinks.Clear();
         body.Content = view switch { "settings" => BuildSettings(), "about" => BuildAbout(), "battery" => BuildBattery(), "warranty" => BuildWarranty(), "device" => dashboard ??= new DeviceDashboardWindow(settings.Theme, current, preview), _ => BuildMain() };
+        renderedSignature = CurrentRenderSignature();
         if (view == "main") Apply();
+        SyncTimer();
         ResizeForContent();
     }
 
@@ -356,7 +442,7 @@ public sealed partial class MainWindow : Window
         Set("thermal", false, value.Thermal.HasValue, L.Ar ? "اضغط للتبديل بين المتوازن والأداء والهادئ" : "Click to cycle Balanced, Performance, Quiet");
         if (tileButtons.TryGetValue("thermal", out var thermalButton))
         {
-            thermalButton.Content = ThermalIcon(value.Thermal);
+            AssignButtonContent(thermalButton, ThermalIcon(value.Thermal));
             if (thermalButton.Parent is StackPanel thermalPanel && thermalPanel.Children[1] is TextBlock thermalLabel)
                 thermalLabel.Text = ThermalLabel(value.Thermal);
         }
@@ -370,7 +456,7 @@ public sealed partial class MainWindow : Window
         Set("conserve", value.Mode == ChargeMode.Conservation, value.Mode.HasValue, L.T("tip.conserve"));
         Set("rapid", value.Mode == ChargeMode.Rapid, value.Mode.HasValue, L.T("tip.rapid"));
         Set("touchpad", value.TouchpadLocked.HasValue ? !value.TouchpadLocked.Value : null, value.TouchpadLocked.HasValue, L.T("tip.touchpad"));
-        if (tileButtons.TryGetValue("mic", out var microphone)) microphone.Content = value.Muted == true ? MicOffIcon(checkedInk) : Glyph("\uE720", 24);
+        if (tileButtons.TryGetValue("mic", out var microphone)) AssignButtonContent(microphone, value.Muted == true ? MicOffIcon(checkedInk) : Glyph("\uE720", 24));
         if (tileButtons.TryGetValue("touchpad", out var pad)) pad.Content = TouchpadIcon(value.TouchpadLocked == true, value.TouchpadLocked == false ? checkedInk : Primary);
         if (tileButtons.TryGetValue("refresh", out var refreshButton) && refreshButton.Parent is StackPanel panel && panel.Children.Count > 1 && panel.Children[1] is TextBlock label)
             label.Text = exactRates ? $"{panelRates[0]} / {panelRates[^1]} Hz" : value.RefreshHz.HasValue ? $"{value.RefreshHz} Hz" : "-- Hz";

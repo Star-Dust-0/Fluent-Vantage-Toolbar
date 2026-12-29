@@ -25,7 +25,7 @@ static class DeviceInfo
     public static string? Override;
     public static string Name => Override ?? InfoValue.name;
     public static string MachineType => InfoValue.machineType;
-    public static bool FnInverted => MachineTypes.Contains(MachineType, StringComparer.OrdinalIgnoreCase) && MachineType != "82JH";
+    public static bool FnInverted => (MachineTypes.Contains(MachineType, StringComparer.OrdinalIgnoreCase) || MachineType.StartsWith("83", StringComparison.OrdinalIgnoreCase)) && !string.Equals(MachineType, "82JH", StringComparison.OrdinalIgnoreCase);
     public static bool IsSupported
     {
         get

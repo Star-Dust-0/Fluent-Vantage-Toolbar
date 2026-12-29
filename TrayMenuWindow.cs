@@ -13,14 +13,13 @@ namespace FluentLegionToolbar;
 /// <summary>Hosts a native WinUI 3 MenuFlyout anchored at the tray right-click cursor position.</summary>
 internal sealed partial class TrayMenuWindow : Window
 {
-    [LibraryImport("user32.dll")] private static partial uint GetDpiForWindow(IntPtr h);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SetForegroundWindow(IntPtr h);
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static partial IntPtr GetWindowLongPtr(IntPtr h, int i);
     [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static partial IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);
 
     readonly Grid anchor = new() { Background = new SolidColorBrush(Colors.Transparent), Width = 1, Height = 1 };
     readonly MenuFlyout flyout = new();
-    bool closed;
+    bool closed, menuShown;
 
     public TrayMenuWindow(string theme, (int id, string text)[] items, Action<int> choose, int x, int y)
     {
@@ -66,16 +65,31 @@ internal sealed partial class TrayMenuWindow : Window
         long ex = GetWindowLongPtr(hwnd, -20).ToInt64();
         SetWindowLongPtr(hwnd, -20, new IntPtr((ex | 0x80L) & ~0x40000L)); // WS_EX_TOOLWINDOW
 
-        AppWindow.MoveAndResize(new RectInt32(x, y, 1, 1));
+        var display = DisplayArea.GetFromPoint(new PointInt32(x, y), DisplayAreaFallback.Nearest);
+        var bounds = display.OuterBounds;
+        int ax = Math.Clamp(x, bounds.X, bounds.X + Math.Max(1, bounds.Width - 1));
+        int ay = Math.Clamp(y, bounds.Y, bounds.Y + Math.Max(1, bounds.Height - 1));
+        bool topHalf = (ay - bounds.Y) < bounds.Height / 2;
+        var placement = topHalf
+            ? (L.Ar ? FlyoutPlacementMode.BottomEdgeAlignedRight : FlyoutPlacementMode.BottomEdgeAlignedLeft)
+            : (L.Ar ? FlyoutPlacementMode.TopEdgeAlignedRight : FlyoutPlacementMode.TopEdgeAlignedLeft);
+
+        AppWindow.MoveAndResize(new RectInt32(ax, ay, 1, 1));
         flyout.Closed += (_, _) => SafeClose();
+        Activated += (_, e) =>
+        {
+            if (menuShown && e.WindowActivationState == WindowActivationState.Deactivated)
+                SafeClose();
+        };
         anchor.Loaded += (_, _) =>
         {
             if (closed) return;
             SetForegroundWindow(hwnd);
+            menuShown = true;
             flyout.ShowAt(anchor, new FlyoutShowOptions
             {
                 Position = new Point(0, 0),
-                Placement = FlyoutPlacementMode.TopEdgeAlignedLeft
+                Placement = placement
             });
         };
     }
@@ -84,6 +98,7 @@ internal sealed partial class TrayMenuWindow : Window
     {
         if (closed) return;
         closed = true;
+        try { flyout.Hide(); } catch { }
         try { Close(); } catch { }
     }
 }

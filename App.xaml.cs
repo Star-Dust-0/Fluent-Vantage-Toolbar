@@ -1,17 +1,39 @@
+using System.Runtime.InteropServices;
 using FluentLegionToolbar.Hardware;
 using Microsoft.UI.Xaml;
 namespace FluentLegionToolbar;
 public partial class App : Application
 {
+    internal const string AppUserModelId = "StarDust.FluentVantageToolbar";
+
+    [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int SetCurrentProcessExplicitAppUserModelID(string appId);
+
     private MainWindow? window;
     private Mutex? instanceMutex;
+    private readonly bool isCaptureMode;
+
     public App()
     {
+        isCaptureMode = Environment.GetCommandLineArgs().Contains("--capture");
+        try { SetCurrentProcessExplicitAppUserModelID(AppUserModelId); } catch { }
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log(e.Exception);
+            e.SetObserved();
+        };
         DebugSettings.XamlResourceReferenceFailed += (_, e) => Log(new Exception("Resource: " + e.Message));
-        UnhandledException += (_, e) => { Log(new Exception("XAML event: " + e.Message)); Log(e.Exception); };
+        UnhandledException += (_, e) =>
+        {
+            Log(new Exception("XAML event: " + e.Message));
+            if (e.Exception != null) Log(e.Exception);
+            // Keep the resident tray app alive on non-fatal UI glitches in production; fail fast in CI capture tests.
+            if (!isCaptureMode) e.Handled = true;
+        };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
         try { InitializeComponent(); } catch (Exception e) { Log(e); throw; }
     }
+
     internal static void Log(Exception e)
     {
         try
@@ -24,6 +46,7 @@ public partial class App : Application
             try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "launch-error.txt"), $"{DateTime.Now:O} {e}\n"); } catch { }
         }
     }
+
     /// <summary>The elevated instance owns Local\FluentLegionToolbar.Instance; a normal process may be denied access to it, which also proves it exists.</summary>
     static bool WaitForElevatedInstance(int milliseconds)
     {
@@ -37,6 +60,7 @@ public partial class App : Application
         }
         return false;
     }
+
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         try

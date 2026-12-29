@@ -31,19 +31,22 @@ public sealed partial class LegionDevice : IDisposable
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool DeviceIoControl(SafeFileHandle handle, uint code, ref uint input, uint inputLength, [Out] byte[] output, uint outputLength, out uint returned, IntPtr overlapped);
 
-    readonly SemaphoreSlim gate = new(1);
+    readonly SemaphoreSlim gate = new(1, 1);
     readonly object driverQueue = new();
     bool? precisionTouchpadSupported;
     bool targetModel;
     bool fnDisplayState = true; // Owner-requested initial UI assumption, not a firmware write.
+    bool? lastRawFnBit;
     bool FnInverted => DeviceInfo.FnInverted;
 
-    // Native event-driven monitoring (battery report + WASAPI mic mute/endpoint notifications)
+    // Native event-driven monitoring (battery report + WASAPI mic notifications + Lenovo WMI hardware events)
     public event Action? StateChanged;
     MMDeviceEnumerator? audioMonitor;
     AudioEndpointCallback? audioCallback;
+    ManagementEventWatcher? smartFanWatcher;
+    ManagementEventWatcher? utilityWatcher;
     readonly List<MMDevice> watchedMics = new();
-    readonly object audioLock = new();
+    readonly object monitorLock = new();
     bool monitoring, disposed;
 
     sealed class AudioEndpointCallback(Action onChanged) : IMMNotificationClient
@@ -68,6 +71,41 @@ public sealed partial class LegionDevice : IDisposable
             AttachMicHooks();
         }
         catch { }
+
+        // Start Lenovo WMI event watchers asynchronously so startup never blocks on WMI initialization.
+        _ = Task.Run(StartLenovoWmiWatchers);
+    }
+
+    void StartLenovoWmiWatchers()
+    {
+        if (disposed || !DeviceInfo.IsSupported) return;
+        lock (monitorLock)
+        {
+            if (disposed) return;
+            smartFanWatcher = TryStartWmiWatcher("SELECT * FROM LENOVO_GAMEZONE_SMART_FAN_MODE_EVENT", "SmartFanEvent");
+            utilityWatcher = TryStartWmiWatcher("SELECT * FROM LENOVO_UTILITY_EVENT", "UtilityEvent");
+        }
+    }
+
+    ManagementEventWatcher? TryStartWmiWatcher(string query, string label)
+    {
+        try
+        {
+            var watcher = new ManagementEventWatcher(new ManagementScope(@"root\WMI"), new EventQuery(query));
+            watcher.EventArrived += (_, _) =>
+            {
+                DiagnosticLog.Write($"Lenovo WMI event received: {label}");
+                NotifyStateChanged();
+            };
+            watcher.Start();
+            DiagnosticLog.Write($"Lenovo WMI watcher started: {label}");
+            return watcher;
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLog.Write($"Lenovo WMI watcher {label} unavailable: {ex.Message}");
+            return null;
+        }
     }
 
     void OnBatteryReportUpdated(Battery sender, object args) => NotifyStateChanged();
@@ -76,7 +114,7 @@ public sealed partial class LegionDevice : IDisposable
 
     void AttachMicHooks()
     {
-        lock (audioLock)
+        lock (monitorLock)
         {
             foreach (var d in watchedMics) { try { d.AudioEndpointVolume.OnVolumeNotification -= OnMicVolumeNotification; d.Dispose(); } catch { } }
             watchedMics.Clear();
@@ -93,13 +131,23 @@ public sealed partial class LegionDevice : IDisposable
         }
     }
 
+    static void DisposeWatcher(ref ManagementEventWatcher? watcher)
+    {
+        if (watcher == null) return;
+        try { watcher.Stop(); } catch { }
+        try { watcher.Dispose(); } catch { }
+        watcher = null;
+    }
+
     public void Dispose()
     {
         if (disposed) return;
         disposed = true;
         try { Battery.AggregateBattery.ReportUpdated -= OnBatteryReportUpdated; } catch { }
-        lock (audioLock)
+        lock (monitorLock)
         {
+            DisposeWatcher(ref smartFanWatcher);
+            DisposeWatcher(ref utilityWatcher);
             foreach (var d in watchedMics) { try { d.AudioEndpointVolume.OnVolumeNotification -= OnMicVolumeNotification; d.Dispose(); } catch { } }
             watchedMics.Clear();
             if (audioMonitor != null && audioCallback != null)
@@ -110,7 +158,7 @@ public sealed partial class LegionDevice : IDisposable
             audioMonitor = null;
             audioCallback = null;
         }
-        gate.Dispose();
+        try { gate.Dispose(); } catch { }
     }
 
     /// <summary>Reads one Lenovo battery record (EnergyDrv IOCTL 0x83102138). Offsets: temperature 14, manufacture date 16, first use 18.</summary>
@@ -155,6 +203,7 @@ public sealed partial class LegionDevice : IDisposable
     {
         if (!targetModel) throw new InvalidOperationException("This device is not a recognised Lenovo Legion model.");
         using var search = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM LENOVO_GAMEZONE_DATA");
+        search.Options.Timeout = TimeSpan.FromSeconds(5);
         using var rows = search.Get();
         var instance = rows.Cast<ManagementObject>().FirstOrDefault() ?? throw new InvalidOperationException("Lenovo WMI provider is unavailable.");
         using (instance)
@@ -176,34 +225,47 @@ public sealed partial class LegionDevice : IDisposable
         return muted;
     }
 
-    public async Task<DeviceState> ReadAsync() => await Task.Run(() =>
+    public async Task<DeviceState> ReadAsync()
     {
-        var errors = new List<string>();
-        string model = DeviceInfo.Name;
-        targetModel = DeviceInfo.IsSupported;
-
-        int? percent = null; bool plugged = false, charging = false;
-        if (GetSystemPowerStatus(out var power)) { percent = power.Percent <= 100 ? power.Percent : null; plugged = power.AC == 1; charging = power.Flags != 255 && (power.Flags & 8) != 0; }
-        ChargeMode? mode = null; bool? muted = null, locked = null;
-        try { mode = ReadMode(); } catch (Exception e) { errors.Add("Battery mode: " + e.Message); }
-        try { locked = ReadTouchpad(); } catch (Exception e) { errors.Add("Touchpad: " + e.Message); }
-        try { muted = ReadMicrophone(); } catch (Exception e) { errors.Add("Microphone: " + e.Message); }
-        bool? fn = null; int? usb = null, hz = null; int[] rates = [];
-        // Read Fn Lock and Always-on USB from a single EnergyDrv IOCTL call.
+        if (disposed) throw new ObjectDisposedException(nameof(LegionDevice));
+        await gate.WaitAsync();
         try
         {
-            uint settings = Exchange(2, 0x831020E8);
-            fn = ((settings & 1024) != 0) ^ FnInverted;
-            usb = (settings & 128) == 0 ? 0 : (settings & 32768) != 0 ? 2 : 1;
+            return await Task.Run(() =>
+            {
+                var errors = new List<string>();
+                string model = DeviceInfo.Name;
+                targetModel = DeviceInfo.IsSupported;
+
+                int? percent = null; bool plugged = false, charging = false;
+                if (GetSystemPowerStatus(out var power)) { percent = power.Percent <= 100 ? power.Percent : null; plugged = power.AC == 1; charging = power.Flags != 255 && (power.Flags & 8) != 0; }
+                ChargeMode? mode = null; bool? muted = null, locked = null;
+                try { mode = ReadMode(); } catch (Exception e) { errors.Add("Battery mode: " + e.Message); }
+                try { locked = ReadTouchpad(); } catch (Exception e) { errors.Add("Touchpad: " + e.Message); }
+                try { muted = ReadMicrophone(); } catch (Exception e) { errors.Add("Microphone: " + e.Message); }
+                bool? fn = null; int? usb = null, hz = null; int[] rates = [];
+                // Read Fn Lock and Always-on USB from a single EnergyDrv IOCTL call.
+                try
+                {
+                    uint settings = Exchange(2, 0x831020E8);
+                    bool rawFnBit = (settings & 1024) != 0;
+                    fn = rawFnBit ^ FnInverted;
+                    // Keep owner-requested initial UI state at launch, but stay in sync if the user toggles Fn+Esc externally.
+                    if (lastRawFnBit.HasValue && rawFnBit != lastRawFnBit.Value) fnDisplayState = !fnDisplayState;
+                    lastRawFnBit = rawFnBit;
+                    usb = (settings & 128) == 0 ? 0 : (settings & 32768) != 0 ? 2 : 1;
+                }
+                catch (Exception e) { errors.Add("Fn Lock / USB: " + e.Message); }
+                try { (hz, rates) = DisplayControl.Read(); } catch (Exception e) { errors.Add("Display: " + e.Message); }
+                ThermalMode? thermal = null;
+                try { if (Touchpad("IsSupportSmartFan") > 0) thermal = DecodeThermal(Touchpad("GetSmartFanMode")); } catch (Exception e) { errors.Add("Thermal mode: " + e.Message); }
+                foreach (var error in errors) DiagnosticLog.Write(error);
+                DiagnosticLog.Write($"State model={model} type={DeviceInfo.MachineType} supported={targetModel} fn={fn} micMuted={muted} touchpadLocked={locked} usb={usb} hz={hz} mode={mode} thermal={thermal}");
+                return new DeviceState(percent, plugged, charging, mode, muted, locked, model, errors.ToArray(), fn.HasValue ? fnDisplayState : null, usb, hz, rates, thermal);
+            });
         }
-        catch (Exception e) { errors.Add("Fn Lock / USB: " + e.Message); }
-        try { (hz, rates) = DisplayControl.Read(); } catch (Exception e) { errors.Add("Display: " + e.Message); }
-        ThermalMode? thermal = null;
-        try { if (Touchpad("IsSupportSmartFan") > 0) thermal = DecodeThermal(Touchpad("GetSmartFanMode")); } catch (Exception e) { errors.Add("Thermal mode: " + e.Message); }
-        foreach (var error in errors) DiagnosticLog.Write(error);
-        DiagnosticLog.Write($"State model={model} type={DeviceInfo.MachineType} supported={targetModel} fn={fn} micMuted={muted} touchpadLocked={locked} usb={usb} hz={hz} mode={mode} thermal={thermal}");
-        return new DeviceState(percent, plugged, charging, mode, muted, locked, model, errors.ToArray(), fn.HasValue ? fnDisplayState : null, usb, hz, rates, thermal);
-    });
+        finally { if (!disposed) try { gate.Release(); } catch { } }
+    }
 
     public Task SetFnAsync(bool locked) => Task.Run(async () =>
     {
@@ -216,11 +278,12 @@ public sealed partial class LegionDevice : IDisposable
             for (int i = 0; i < 10; i++)
             {
                 await Task.Delay(100);
-                if (((Exchange(2, 0x831020E8) & 1024) != 0) == hardwareLocked) { fnDisplayState = locked; return; }
+                bool currentBit = (Exchange(2, 0x831020E8) & 1024) != 0;
+                if (currentBit == hardwareLocked) { fnDisplayState = locked; lastRawFnBit = currentBit; return; }
             }
             throw new InvalidOperationException("Fn Lock state was not confirmed.");
         }
-        finally { gate.Release(); }
+        finally { if (!disposed) try { gate.Release(); } catch { } }
     });
 
     public Task SetUsbAsync(bool enabled) => Task.Run(async () =>
@@ -233,7 +296,7 @@ public sealed partial class LegionDevice : IDisposable
             uint raw = Exchange(2, 0x831020E8); int mode = (raw & 128) == 0 ? 0 : (raw & 32768) != 0 ? 2 : 1;
             if (mode != (enabled ? 2 : 0)) throw new InvalidOperationException("Always-on USB setting was not confirmed.");
         }
-        finally { gate.Release(); }
+        finally { if (!disposed) try { gate.Release(); } catch { } }
     });
 
     public static ThermalMode DecodeThermal(int raw) => raw switch
@@ -267,10 +330,17 @@ public sealed partial class LegionDevice : IDisposable
             {
                 await Task.Delay(100);
                 if (DecodeThermal(Touchpad("GetSmartFanMode")) == next) { DiagnosticLog.Write($"Thermal mode verified: {previous} -> {next}"); return; }
+                // Firmware workaround: some Legion BIOS versions require stepping through Balanced before switching directly between non-Balanced modes.
+                if (attempt == 4 && previous != ThermalMode.Balanced && next != ThermalMode.Balanced)
+                {
+                    Touchpad("SetSmartFanMode", (int)ThermalMode.Balanced);
+                    await Task.Delay(400);
+                    Touchpad("SetSmartFanMode", (int)next);
+                }
             }
             throw new InvalidOperationException("Thermal mode change was not confirmed by the firmware");
         }
-        finally { gate.Release(); }
+        finally { if (!disposed) try { gate.Release(); } catch { } }
     });
 
     public Task SetRefreshAsync(int hz) => Task.Run(() => DisplayControl.Set(hz));
@@ -290,7 +360,7 @@ public sealed partial class LegionDevice : IDisposable
                 throw new InvalidOperationException("Firmware did not confirm the requested mode. Lenovo Vantage may be overriding it.");
             });
         }
-        finally { gate.Release(); }
+        finally { if (!disposed) try { gate.Release(); } catch { } }
     }
 
     bool PrecisionTouchpadSupported()
@@ -299,6 +369,7 @@ public sealed partial class LegionDevice : IDisposable
         try
         {
             using var search = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM LENOVO_UTILITY_DATA");
+            search.Options.Timeout = TimeSpan.FromSeconds(5);
             using var rows = search.Get();
             foreach (ManagementObject row in rows) using (row)
             {
@@ -308,9 +379,10 @@ public sealed partial class LegionDevice : IDisposable
                 precisionTouchpadSupported = value >= 0x18;
                 return precisionTouchpadSupported.Value;
             }
+            // Query succeeded with no LENOVO_UTILITY_DATA instance -> legacy path.
+            precisionTouchpadSupported = false;
         }
-        catch (Exception e) { DiagnosticLog.Write("PrecisionTouchpad probe: " + e.Message); }
-        precisionTouchpadSupported = false;
+        catch (Exception e) { DiagnosticLog.Write("PrecisionTouchpad probe (will retry next read): " + e.Message); }
         return false;
     }
 
@@ -365,7 +437,7 @@ public sealed partial class LegionDevice : IDisposable
             for (int i = 0; i < 10; i++) { await Task.Delay(100); if (ReadTouchpad() == locked) return; }
             throw new InvalidOperationException("Touchpad state was not confirmed. Check diagnostic.log.");
         }
-        finally { gate.Release(); }
+        finally { if (!disposed) try { gate.Release(); } catch { } }
     });
 
     public Task SetMicrophoneAsync(bool muted) => Task.Run(() =>
