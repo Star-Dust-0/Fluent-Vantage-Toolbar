@@ -43,7 +43,7 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdi
 
 [Icons]
 Name: "{commondesktop}\{#AppName}"; Filename: "{app}\FluentLegionToolbar.exe"; Parameters: "--show"
-Name: "{commonprograms}\{#AppName}"; Filename: "{app}\FluentLegionToolbar.exe"; Parameters: "--show"
+Name: "{commonprograms}\{#AppName}"; Filename: "{app}\FluentLegionToolbar.exe"; Parameters: "--show"; AppUserModelID: "StarDust.FluentVantageToolbar"
 Name: "{commonprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
 [Run]

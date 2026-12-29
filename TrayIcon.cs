@@ -7,10 +7,14 @@ namespace FluentLegionToolbar;
 sealed partial class TrayIcon : IDisposable
 {
     const uint WM_TRAY = 0x8001;
-    const uint WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205, WM_MOUSEMOVE = 0x0200, WM_CONTEXTMENU = 0x007B;
+    const uint WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205, WM_CONTEXTMENU = 0x007B;
     const uint NIN_SELECT = 0x0400, NIN_KEYSELECT = 0x0401;
+    const uint WM_DISPLAYCHANGE = 0x007E;
+    const uint WM_DPICHANGED = 0x02E0;
     const uint WM_POWERBROADCAST = 0x0218;
+    const int PBT_APMRESUMESUSPEND = 0x0007;
     const int PBT_APMPOWERSTATUSCHANGE = 0x000A;
+    const int PBT_APMRESUMEAUTOMATIC = 0x0012;
     const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4;
     const uint NOTIFYICON_VERSION_4 = 4;
     const uint NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4, NIF_INFO = 0x10, NIF_GUID = 0x20, NIF_SHOWTIP = 0x80;
@@ -45,6 +49,8 @@ sealed partial class TrayIcon : IDisposable
     [LibraryImport("comctl32.dll")] private static partial IntPtr DefSubclassProc(IntPtr h, uint m, IntPtr w, IntPtr l);
     [LibraryImport("user32.dll", EntryPoint = "LoadImageW", StringMarshalling = StringMarshalling.Utf16)] private static partial IntPtr LoadImageW(IntPtr inst, string name, uint type, int cx, int cy, uint flags);
     [LibraryImport("user32.dll")] private static partial int GetSystemMetrics(int i);
+    [LibraryImport("user32.dll")] private static partial int GetSystemMetricsForDpi(int index, uint dpi);
+    [LibraryImport("user32.dll")] private static partial uint GetDpiForWindow(IntPtr h);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DestroyIcon(IntPtr h);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetCursorPos(out POINT p);
     [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)] private static partial uint RegisterWindowMessageW(string s);
@@ -53,6 +59,9 @@ sealed partial class TrayIcon : IDisposable
     /// <summary>Fired on any tray button press; used by capture tests to prove callback routing.</summary>
     public Action? OnTrayButton;
     public Action? OnPowerStatusChanged;
+    public Action? OnSystemResumed;
+    public Action? OnDisplayChanged;
+    public Action? OnDpiChanged;
     public bool NativeTip = false;
     int _lastX = int.MinValue, _lastY = int.MinValue;
     long _lastClickTick;
@@ -88,11 +97,26 @@ sealed partial class TrayIcon : IDisposable
     string _tip = "";
     bool _added;
 
+    int TrayIconSize()
+    {
+        try
+        {
+            uint dpi = GetDpiForWindow(_hwnd);
+            if (dpi >= 96)
+            {
+                int dpiSz = GetSystemMetricsForDpi(49, dpi);
+                if (dpiSz > 0) return dpiSz;
+            }
+        }
+        catch { }
+        int sz = GetSystemMetrics(49);
+        return sz > 0 ? sz : 16;
+    }
+
     public TrayIcon(IntPtr hwnd, string icoPath, (int id, string text)[] items, Action onClick, Action<int> onMenu, Func<int, int, bool>? onContext = null)
     {
         _hwnd = hwnd; _items = items; _onClick = onClick; _onMenu = onMenu; _onContext = onContext;
-        int sz = GetSystemMetrics(49);
-        if (sz <= 0) sz = 16;
+        int sz = TrayIconSize();
         _icon = LoadImageW(IntPtr.Zero, icoPath, 1, sz, sz, 0x10);
         _taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
         _proc = WndProc;
@@ -161,8 +185,7 @@ sealed partial class TrayIcon : IDisposable
     {
         try
         {
-            int sz = GetSystemMetrics(49);
-            if (sz <= 0) sz = 16;
+            int sz = TrayIconSize();
             var next = LoadImageW(IntPtr.Zero, icoPath, 1, sz, sz, 0x10);
             if (next == IntPtr.Zero) return;
             var old = _icon;
@@ -213,7 +236,14 @@ sealed partial class TrayIcon : IDisposable
             return IntPtr.Zero;
         }
         if (_taskbarCreated != 0 && msg == _taskbarCreated) { Add(); try { OnSystemThemeChanged?.Invoke(); } catch { } }
-        if (msg == WM_POWERBROADCAST && (int)w == PBT_APMPOWERSTATUSCHANGE) { try { OnPowerStatusChanged?.Invoke(); } catch { } }
+        if (msg == WM_POWERBROADCAST)
+        {
+            int evt = (int)w;
+            if (evt == PBT_APMPOWERSTATUSCHANGE) { try { OnPowerStatusChanged?.Invoke(); } catch { } }
+            else if (evt is PBT_APMRESUMEAUTOMATIC or PBT_APMRESUMESUSPEND) { try { OnSystemResumed?.Invoke(); } catch { } }
+        }
+        if (msg == WM_DISPLAYCHANGE) { try { OnDisplayChanged?.Invoke(); } catch { } }
+        if (msg == WM_DPICHANGED) { try { OnDpiChanged?.Invoke(); } catch { } }
         return DefSubclassProc(h, msg, w, l);
     }
 

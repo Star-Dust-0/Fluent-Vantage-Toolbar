@@ -1,3 +1,12 @@
+## 2.1.0
+
+### Changes
+- Restored the original Lenovo Vantage thermal mode icons (`Quiet`, `Balanced`, `Performance`) verbatim without redrawing, now parsed once and cached in memory for zero runtime overhead.
+- Deep Lenovo hardware event integration via native WMI watchers (`LENOVO_GAMEZONE_SMART_FAN_MODE_EVENT` and `LENOVO_UTILITY_EVENT`) so physical hotkeys (`Fn+Q`, `Fn+F10`, `Fn+Esc`, `Fn+R`) update the toolbar immediately.
+- Added external `Fn+Esc` toggle tracking while preserving the initial UI state, expanded `FnInverted` coverage for newer `83xx` Legion/LOQ generations, added BIOS stepping fallback via Balanced for thermal transitions, and serialized `ReadAsync` against hardware writes to prevent WMI collisions.
+- Zero-idle background footprint: the refresh timer now runs only while the flyout is open on the main screen, and reopening the flyout skips redundant visual-tree rebuilds when nothing has changed.
+- Hardened Windows 11 & WinUI 3 stability: reliable `TrayMenuWindow` dismissal on focus loss and smart multi-monitor/DPI edge placement, Sleep/Modern Standby wake recovery (`PBT_APMRESUMEAUTOMATIC`), instant display/DPI change updates (`WM_DISPLAYCHANGE`, `WM_DPICHANGED`), DPI-aware tray icon loading, unified `ContentDialog` guard, `Escape` key navigation/dismiss, explicit DWM rounded corners and dark-mode sync, and Windows 11 `AppUserModelID` registration for native App Notifications.
+
 ## 2.0.0
 
 ### Changes

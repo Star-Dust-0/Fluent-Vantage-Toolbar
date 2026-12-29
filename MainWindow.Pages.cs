@@ -45,21 +45,15 @@ public sealed partial class MainWindow
                 Color = ParseAccent(settings.AccentColor) ?? UiSettings.GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent),
                 MaxWidth = 380
             };
-            dialogOpen = true;
-            try
+            var dialog = new ContentDialog
             {
-                var dialog = new ContentDialog
-                {
-                    XamlRoot = Root.XamlRoot,
-                    Title = L.Ar ? "اختر لون التطبيق" : "Choose accent color",
-                    Content = picker,
-                    PrimaryButtonText = L.Ar ? "تطبيق" : "Apply",
-                    CloseButtonText = L.Ar ? "إلغاء" : "Cancel",
-                    DefaultButton = ContentDialogButton.Primary
-                };
-                if (await dialog.ShowAsync() == ContentDialogResult.Primary) { settings.AccentColor = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}"; settings.Save(); dashboard = null; Render(); }
-            }
-            finally { dialogOpen = false; }
+                Title = L.Ar ? "اختر لون التطبيق" : "Choose accent color",
+                Content = picker,
+                PrimaryButtonText = L.Ar ? "تطبيق" : "Apply",
+                CloseButtonText = L.Ar ? "إلغاء" : "Cancel",
+                DefaultButton = ContentDialogButton.Primary
+            };
+            if (await ShowDialogSafeAsync(dialog) == ContentDialogResult.Primary) { settings.AccentColor = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}"; settings.Save(); dashboard = null; Render(); }
         };
         var reset = new Button { Content = L.Ar ? "استعادة الافتراضي" : "Restore default" };
         reset.Click += (_, _) => { settings.AccentColor = AppSettings.DefaultAccentColor; settings.Save(); dashboard = null; Render(); };

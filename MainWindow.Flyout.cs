@@ -19,11 +19,12 @@ public sealed partial class MainWindow
     async Task HideFlyoutAsync()
     {
         if (!flyoutVisible && !showingFlyout) return;
+        CloseActiveDialog();
         int generation = ++animationGeneration; lastHidden = DateTime.UtcNow;
         showingFlyout = false;
         if (flyoutVisible) await AnimateElementAsync(Root, show: false, distance: 42, durationMs: 170);
         if (generation != animationGeneration) return;
-        flyoutVisible = false; SetCloaked(true);
+        flyoutVisible = false; SyncTimer(); SetCloaked(true);
         ResetCompositionVisual(Root);
     }
 
@@ -89,7 +90,18 @@ public sealed partial class MainWindow
         try
         {
             SetCloaked(true); flyoutVisible = false;
-            view = target ?? "main"; Render(); if (preview) await geometryReady; else await Task.WhenAny(geometryReady, Task.Delay(2500));
+            string desiredView = target ?? "main";
+            bool needsRender = preview || view != desiredView || renderedSignature != CurrentRenderSignature();
+            view = desiredView;
+            if (needsRender)
+            {
+                Render();
+                if (preview) await geometryReady; else await Task.WhenAny(geometryReady, Task.Delay(2500));
+            }
+            else if (view == "main")
+            {
+                Apply();
+            }
             var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
             int x = area.X + area.Width - AppWindow.Size.Width / 2 - 12, y = area.Y + area.Height + 4;
             if (tray.TryGetAnchor(out int anchorX, out int anchorY)) { x = anchorX; y = anchorY; area = DisplayArea.GetFromPoint(new PointInt32(x, y), DisplayAreaFallback.Nearest).WorkArea; }
@@ -106,7 +118,7 @@ public sealed partial class MainWindow
 
             await PresentPreparedAsync();
             if (generation != animationGeneration) return;
-            SetCloaked(false); flyoutVisible = true; Activate(); SetForegroundWindow(hwnd);
+            SetCloaked(false); flyoutVisible = true; SyncTimer(); Activate(); SetForegroundWindow(hwnd);
             await AnimateElementAsync(Root, show: true, distance: 42, durationMs: 220);
             _ = Refresh();
             if (preview && args.Contains("--interactive"))
@@ -118,7 +130,7 @@ public sealed partial class MainWindow
         catch (Exception ex) when (!preview)
         {
             Hardware.DiagnosticLog.Write("ShowFlyout failed: " + ex);
-            try { if (!flyoutVisible) { SetCloaked(false); Activate(); SetForegroundWindow(hwnd); flyoutVisible = true; } } catch { }
+            try { if (!flyoutVisible) { SetCloaked(false); Activate(); SetForegroundWindow(hwnd); flyoutVisible = true; SyncTimer(); } } catch { }
         }
         finally { if (generation == animationGeneration) showingFlyout = false; }
     }
@@ -137,7 +149,7 @@ public sealed partial class MainWindow
 
     (int, string)[] TrayItems() => [(1, L.T("menu.open")), (2, L.T("menu.settings")), (5, UpdateLabel), (3, L.T("menu.about")), (4, L.Ar ? "إغلاق التطبيق" : "Close app")];
 
-    void ExitApp() { ++animationGeneration; exiting = true; dashboard = null; contextMenu?.Close(); contextMenu = null; Close(); }
+    void ExitApp() { ++animationGeneration; exiting = true; CloseActiveDialog(); dashboard = null; contextMenu?.Close(); contextMenu = null; Close(); }
 
     void ListenForExitRequests()
     {
