@@ -77,11 +77,19 @@
   </tr>
   <tr>
     <td align="center"><b>الإعدادات ولون التمييز</b></td>
-    <td align="center"><b>تفاصيل الجهاز</b></td>
+    <td align="center"><b>تفاصيل البطارية</b></td>
   </tr>
   <tr>
     <td align="center"><img src="assets/screenshots/settings-accent.webp" width="360" alt="إعدادات الشريط تعرض اللغة والسمة وألوان التمييز وقائمة الأزرار"></td>
+    <td align="center"><img src="assets/screenshots/battery-details.webp" width="360" alt="صفحة تفاصيل البطارية تعرض الشحن والصحة والسعات وعدد الدورات وتاريخ التصنيع"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>تفاصيل الجهاز</b></td>
+    <td align="center"><b>إعادة ترتيب الأزرار</b></td>
+  </tr>
+  <tr>
     <td align="center"><img src="assets/screenshots/device-details.webp" width="360" alt="صفحة حول جهازك تعرض بطاقة الجهاز والضمان"></td>
+    <td align="center"><img src="assets/screenshots/toolbar-settings.webp" width="360" alt="إعدادات الشريط في وضع إعادة الترتيب مع مقابض السحب وزر تم"></td>
   </tr>
   <tr>
     <td align="center"><b>حول والتحديثات</b></td>

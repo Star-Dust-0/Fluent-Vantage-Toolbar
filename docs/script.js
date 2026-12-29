@@ -89,12 +89,14 @@
       "built.update.body": "Downloads only from GitHub release hosts, refuses a package without a checksum, and waits for your confirmation.",
 
       "gallery.title": "Screenshots",
-      "gallery.lede": "The flyout in both themes, the settings page with its accents, device details and about.",
+      "gallery.lede": "The flyout in both themes, the settings page with its accents, battery and device details, the reorder mode and about.",
       "gallery.compare": "Light",
       "gallery.compareDark": "Dark",
       "gallery.cap.light": "Main flyout, light",
       "gallery.cap.dark": "Main flyout, dark",
       "gallery.cap.settings": "Settings and accent",
+      "gallery.cap.battery": "Battery details",
+      "gallery.cap.reorder": "Reordering the controls",
       "gallery.cap.device": "Device details",
       "gallery.cap.about": "About and updates",
 
@@ -207,12 +209,14 @@
       "built.update.body": "ينزّل من مضيفات إصدارات GitHub فقط، ويرفض أي حزمة بلا بصمة، وينتظر تأكيدك.",
 
       "gallery.title": "لقطات الشاشة",
-      "gallery.lede": "اللوحة في السمتين، وصفحة الإعدادات بألوان التمييز، وتفاصيل الجهاز، وصفحة حول.",
+      "gallery.lede": "اللوحة في السمتين، وصفحة الإعدادات بألوان التمييز، وتفاصيل البطارية والجهاز، ووضع إعادة الترتيب، وصفحة حول.",
       "gallery.compare": "فاتح",
       "gallery.compareDark": "غامق",
       "gallery.cap.light": "اللوحة الرئيسية، فاتح",
       "gallery.cap.dark": "اللوحة الرئيسية، غامق",
       "gallery.cap.settings": "الإعدادات ولون التمييز",
+      "gallery.cap.battery": "تفاصيل البطارية",
+      "gallery.cap.reorder": "إعادة ترتيب الأزرار",
       "gallery.cap.device": "تفاصيل الجهاز",
       "gallery.cap.about": "حول والتحديثات",
 

@@ -42,8 +42,10 @@ Fluent Vantage Toolbar is an independent replacement for the Lenovo Vantage Tool
 | Main flyout, light | Main flyout, dark |
 | --- | --- |
 | <img src="assets/screenshots/flyout-light.webp" width="420" alt="Main flyout in the light theme with the battery bar and quick settings tiles"> | <img src="assets/screenshots/flyout-dark.webp" width="420" alt="Main flyout in the dark theme with the battery bar and quick settings tiles"> |
-| **Settings and accent** | **Device details** |
-| <img src="assets/screenshots/settings-accent.webp" width="360" alt="Toolbar settings showing language, theme, accent swatches and the buttons list"> | <img src="assets/screenshots/device-details.webp" width="360" alt="About your device page showing the device card and warranty"> |
+| **Settings and accent** | **Battery details** |
+| <img src="assets/screenshots/settings-accent.webp" width="360" alt="Toolbar settings showing language, theme, accent swatches and the buttons list"> | <img src="assets/screenshots/battery-details.webp" width="360" alt="Battery details page showing charge, health, capacities, cycle count and manufacture date"> |
+| **Device details** | **Reordering the controls** |
+| <img src="assets/screenshots/device-details.webp" width="360" alt="About your device page showing the device card and warranty"> | <img src="assets/screenshots/toolbar-settings.webp" width="360" alt="Toolbar settings in reorder mode, with drag handles and the Done button"> |
 | **About and updates** | |
 | <img src="assets/screenshots/about.webp" width="360" alt="About page showing the version, credits and the manual update check"> | |
 
